@@ -1,5 +1,8 @@
 # underwriting-tools 🛡️
 
+[![CI](https://github.com/KanmegneTabouguie/underwriting-data-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/KanmegneTabouguie/underwriting-data-tools/actions/workflows/ci.yml)
+[![Security](https://github.com/KanmegneTabouguie/underwriting-data-tools/actions/workflows/security.yml/badge.svg)](https://github.com/KanmegneTabouguie/underwriting-data-tools/actions/workflows/security.yml)
+
 MCP tool server exposing insurance **underwriting risk-data** and **compliance-screening**
 capabilities (geocoding, company & LEI lookup, peril exposure, FX, sanctions/PEP &
 adverse-media screening) as typed, cached, observable tools for downstream agents.
