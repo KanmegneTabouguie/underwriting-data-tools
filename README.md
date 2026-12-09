@@ -62,12 +62,12 @@ This project **consumes** the shared platform (never spins up its own):
 | **Redis** cache | ✅ | `REDIS_URL`; keys prefixed `underwriting:`; **best-effort** (Redis down → cache miss, tools still work) |
 | **OTel → Grafana Cloud** | ✅ | `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES=project=underwriting,…`; no-op if `OTEL_EXPORTER_OTLP_ENDPOINT` unset |
 
-**Deliberately NOT used** (recorded decisions):
-- **No project Postgres** — the service is stateless (ADR-0004); do **not** run `new-project-db.sh`.
+**Deliberately NOT used** (rationale in [docs/adr/](docs/adr/)):
+- **No project Postgres** — the service is stateless; do **not** run `new-project-db.sh`.
 - **No LiteLLM** — there is no LLM in this project.
 - **No Vaultwarden secret** — all upstream APIs are free/no-auth (no secrets to store).
 
-## Layout (hexagonal + secure-layered — ADR-0007 / ADR-0009)
+## Layout (hexagonal + secure-layered)
 ```
 src/underwriting_tools/
   mcp_server/      transport · middleware · tool registry
@@ -80,7 +80,7 @@ src/underwriting_tools/
 ```
 
 > No API keys: all upstream APIs are free/no-auth. Screening (yente/OpenSanctions) is
-> opt-in and **OFF by default** (`SCREENING_ENABLED`, ADR-0002).
+> opt-in and **OFF by default** (`SCREENING_ENABLED`).
 
 ### Weather exposure indicator
 
