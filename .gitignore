@@ -19,3 +19,7 @@ __pycache__/
 
 # Local GDELT index and SQLite transaction files
 /var/gdelt.sqlite3*
+
+# supply-chain CI artifacts (generated)
+/requirements.txt
+/sbom*.json

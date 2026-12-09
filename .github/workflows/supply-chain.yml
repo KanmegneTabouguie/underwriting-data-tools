@@ -1,0 +1,37 @@
+name: Underwriting supply chain
+on: [push, pull_request, merge_group]
+permissions:
+  contents: read
+jobs:
+  deps-code-sbom:
+    name: SCA · SAST · SBOM
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install uv==0.8.17
+      - run: uv sync --locked
+      - name: Export locked requirements
+        run: uv export --format requirements-txt --no-emit-project -o requirements.txt
+      - name: SCA — dependency CVEs (pip-audit)
+        run: uvx pip-audit -r requirements.txt
+      - name: SAST — code scan (bandit, medium+)
+        run: uvx bandit -r src -ll
+      - name: SBOM — CycloneDX
+        run: uvx --from cyclonedx-bom cyclonedx-py requirements requirements.txt -o sbom.cdx.json
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.cdx.json
+
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # full history for secret scanning
+      - uses: gitleaks/gitleaks-action@v2

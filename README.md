@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/KanmegneTabouguie/underwriting-data-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/KanmegneTabouguie/underwriting-data-tools/actions/workflows/ci.yml)
 [![Security](https://github.com/KanmegneTabouguie/underwriting-data-tools/actions/workflows/security.yml/badge.svg)](https://github.com/KanmegneTabouguie/underwriting-data-tools/actions/workflows/security.yml)
+[![Supply chain](https://github.com/KanmegneTabouguie/underwriting-data-tools/actions/workflows/supply-chain.yml/badge.svg)](https://github.com/KanmegneTabouguie/underwriting-data-tools/actions/workflows/supply-chain.yml)
 
 MCP tool server exposing insurance **underwriting risk-data** and **compliance-screening**
 capabilities (geocoding, company & LEI lookup, peril exposure, FX, sanctions/PEP &
