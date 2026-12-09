@@ -8,6 +8,8 @@ docs so you can reproduce, explain and extend it without an agent.
 |----|-------|-------|--------|
 | [MISSION-001](missions/MISSION-001/mission.md) | Scaffold the Python package + tooling baseline | 1.1 | ✅ done (tests green) |
 | [MISSION-002](missions/MISSION-002/mission.md) | shared-infra onboarding — Redis cache + OTel telemetry | 1.2 | ✅ done (7 tests green) |
+| [MISSION-003](missions/MISSION-003/mission.md) | Resilient upstream reads (HTTP client + breaker) | 3.2 | ✅ done |
+| [MISSION-004](missions/MISSION-004/mission.md) | CI pipeline (GitHub Actions) | 1.3 | ✅ done (CI green on GitHub) |
 
 ## Concepts (write-once, reused across missions)
 - [uv & pyproject](concepts/uv-and-pyproject.md) — dependency & env management
@@ -15,6 +17,7 @@ docs so you can reproduce, explain and extend it without an agent.
 - [supply-chain security](concepts/supply-chain-security.md) — deps · lockfile · SCA/SAST · SBOM · provenance
 - [graceful degradation](concepts/graceful-degradation.md) — best-effort dependencies (cache/telemetry)
 - [OpenTelemetry basics](concepts/opentelemetry-basics.md) — OTLP · resource attrs · env-driven
+- [CI with GitHub Actions](concepts/ci-github-actions.md) — workflows · jobs · reproducible gates
 
 ## Progress
 See [progress.md](progress.md).

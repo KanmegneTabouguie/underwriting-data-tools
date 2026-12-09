@@ -10,6 +10,7 @@ reading a solution.
 | Hexagonal/secure-layered structure | Exposed | Scaffolded; ports (`Cache`) + adapters (`RedisCache`) started in MISSION-002 |
 | Best-effort deps / graceful degradation | Exposed | Built + runtime-proven in MISSION-002; **not yet** self-reproduced |
 | OpenTelemetry (OTLP, env-driven) | Exposed | Wired in MISSION-002; **not yet** inspected a live trace |
+| CI (GitHub Actions, reproducible gates) | Exposed | Built + green on GitHub in MISSION-004; **not yet** authored a workflow unaided |
 
 **Next proof point:** complete the [MISSION-001](missions/MISSION-001/exercises.md) and
 [MISSION-002](missions/MISSION-002/exercises.md) Beginner exercises in a throwaway folder to
