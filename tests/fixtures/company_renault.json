@@ -1,0 +1,12 @@
+{
+  "results": [{
+    "siren": "780129987",
+    "nom_raison_sociale": "RENAULT SAS",
+    "etat_administratif": "A",
+    "activite_principale": "29.10Z",
+    "matching_etablissements": [{
+      "siret": "78012998701074",
+      "adresse": "15 AVENUE PIERRE PIFFAULT 72100 LE MANS"
+    }]
+  }]
+}

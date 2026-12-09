@@ -1,0 +1,31 @@
+@startuml
+' LLD sequence: gated screening. Render: plantuml -tpng lld-seq-screen.puml
+skinparam shadowing false
+title LLD — Sequence: screen_entity (gated · in-perimeter · alert-not-decision)
+
+actor Agent
+participant "MCP Server" as S
+participant "SecurityPipeline" as P
+participant "ScreenEntityUseCase" as U
+participant "YenteAdapter" as Y
+participant "OpenSearch" as O
+participant "Audit" as Au
+
+Agent -> S : screen_entity(name, entity_type, ...)
+S -> P : handle
+P -> P : validate + authorize + rate limit
+P -> U : execute(input)
+alt SCREENING_ENABLED = false
+  U --> P : ScreeningDisabledError (ADR-0002)
+else enabled
+  U -> Y : match(query)
+  Y -> O : search (local, in-perimeter)
+  O --> Y : candidates
+  Y --> U : scored hits
+  U -> U : threshold -> decision (clear | review)
+end
+U -> Au : record(decision, dataset_version, args-hash)
+U --> P : ScreenResult  (alert — never auto-decides)
+P --> S : result
+S --> Agent : ScreenResult
+@enduml

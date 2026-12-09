@@ -1,0 +1,90 @@
+x-app: &app
+  image: underwriting-tools:local
+  build: .
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777"]
+  pids_limit: 128
+  mem_limit: 512m
+  cpus: 1.0
+
+services:
+  mcp:
+    <<: *app
+    profiles: [mcp]
+    user: "10001:10001"
+    stdin_open: true
+    environment:
+      SCREENING_ENABLED: ${SCREENING_ENABLED:-false}
+      YENTE_LOCATION: compose
+      UNDERWRITING_ALLOWED_TOOLS:
+    volumes:
+      - type: bind
+        source: ./var
+        target: /app/var
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [mcp-public, screening-api]
+
+  gdelt-importer:
+    <<: *app
+    profiles: [ingest]
+    user: "${GDELT_UID:-10001}:${GDELT_GID:-10001}"
+    entrypoint: ["python", "-m", "underwriting_tools.infrastructure.gdelt_ingest"]
+    command: ["--help"]
+    volumes:
+      - type: bind
+        source: ./var
+        target: /app/var
+        bind:
+          create_host_path: false
+    networks: [mcp-public]
+  opensearch:
+    image: opensearchproject/opensearch:2.19.3
+    profiles: [screening]
+    environment:
+      discovery.type: single-node
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms${SCREENING_HEAP:-512m} -Xmx${SCREENING_HEAP:-512m}"
+    volumes:
+      - screening-index:/usr/share/opensearch/data
+    networks: [screening-index]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9200/_cluster/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  yente:
+    image: ghcr.io/opensanctions/yente:5.5.0
+    profiles: [screening]
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    networks: [screening-index, screening-downloads, screening-api]
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      YENTE_INDEX_TYPE: opensearch
+      YENTE_INDEX_URL: http://opensearch:9200
+      YENTE_MANIFEST: /app/manifests/civic.yml
+      YENTE_AUTO_REINDEX: "true"
+      TZ: UTC
+      YENTE_CRONTAB: "17 3 * * *"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+networks:
+  mcp-public: {}
+  screening-api:
+    internal: true
+  screening-index:
+    internal: true
+  screening-downloads: {}
+volumes:
+  screening-index: {}

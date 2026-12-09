@@ -1,0 +1,22 @@
+{
+  "data": {
+    "type": "lei-records",
+    "id": "HWUPKR0MPOU8FGXBT394",
+    "attributes": {
+      "lei": "HWUPKR0MPOU8FGXBT394",
+      "entity": {
+        "legalName": {"name": "Apple Inc."},
+        "legalAddress": {
+          "addressLines": ["C/O C T Corporation System", "330 N. Brand Blvd Suite 700"],
+          "city": "Glendale", "region": "US-CA", "postalCode": "91203", "country": "US"
+        },
+        "status": "ACTIVE"
+      },
+      "registration": {"status": "ISSUED"}
+    },
+    "relationships": {
+      "direct-parent-reporting-exception": {"links": {}},
+      "ultimate-parent-reporting-exception": {"links": {}}
+    }
+  }
+}

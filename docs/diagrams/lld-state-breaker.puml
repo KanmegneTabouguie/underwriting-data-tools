@@ -1,0 +1,18 @@
+@startuml
+' LLD state machine: circuit breaker per upstream. Render: plantuml -tpng lld-state-breaker.puml
+skinparam shadowing false
+title LLD — State: CircuitBreaker (per upstream)
+
+[*] --> Closed
+Closed --> Open : failures >= threshold
+Closed --> Closed : success / reset count
+Open --> HalfOpen : after cooldown
+HalfOpen --> Closed : trial success
+HalfOpen --> Open : trial failure
+
+note right of Open
+  calls short-circuit
+  (fail fast, protect
+   latency + rate limits)
+end note
+@enduml

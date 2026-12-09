@@ -1,0 +1,28 @@
+// Screening data flow — screen_entity (in-perimeter). Render:
+//   dot -Tpng screening-flow.dot -o screening-flow.png
+digraph scr {
+  label="Screening data flow — screen_entity (in-perimeter)";
+  labelloc="t"; fontsize=17; fontname="Helvetica"; fontcolor="#14532D";
+  bgcolor="white"; rankdir=LR; nodesep=0.4; ranksep=0.9;
+  node [shape=box, style="rounded,filled", fillcolor="#E3F3E3", color="#86C786",
+        fontname="Helvetica", fontcolor="#14532D", penwidth=1.6, margin="0.2,0.14"];
+  edge [color="#111827", fontname="Helvetica", fontsize=10, penwidth=1.3];
+
+  se    [label="screen_entity"];
+  yente [label="yente /match\n(local, in-perimeter)"];
+  os    [label="OpenSearch\n(OpenSanctions index)"];
+  dec   [label="threshold → decision\nclear | review"];
+  audit [label="audit record\ninput hash · result · dataset_version · ts", fillcolor="#CDE8CD"];
+
+  refresh [label="dataset refresh (daily)", style="rounded,dashed,filled",
+           fillcolor="#F0F7F0", fontcolor="#4B5563", color="#B9D9B9"];
+  nats    [label="(later #18) SanctionListUpdated → NATS", style="rounded,dashed,filled",
+           fillcolor="#F0F7F0", fontcolor="#4B5563", color="#B9D9B9"];
+
+  se -> yente [label="match"];
+  yente -> os [label="query"];
+  yente -> dec [label="candidates"];
+  dec -> audit [label="record"];
+  refresh -> yente [style=dashed, label="reload"];
+  refresh -> nats [style=dashed];
+}

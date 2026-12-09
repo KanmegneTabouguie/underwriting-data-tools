@@ -1,0 +1,34 @@
+// Scope & feature-gates (GFG style). Render:
+//   dot -Tpng scope-gates.dot -o scope-gates.png
+digraph scope {
+  label="Scope & feature gates — Underwriting Data Tool Server (#1)";
+  labelloc="t"; fontsize=17; fontname="Helvetica"; fontcolor="#14532D";
+  bgcolor="white"; rankdir=LR; nodesep=0.3; ranksep=0.9;
+  node [shape=box, style="rounded,filled", fillcolor="#E3F3E3", color="#86C786",
+        fontname="Helvetica", fontcolor="#14532D", penwidth=1.6, margin="0.2,0.12"];
+
+  subgraph cluster_on {
+    label="Shipped — in scope (ON)"; style="rounded"; color="#86C786"; fontcolor="#14532D";
+    s1 [label="MCP server (FastMCP)"];
+    s2 [label="geocode_address · lookup_company\nget_peril_exposure · fx_convert\nlist_public_holidays"];
+    s3 [label="lookup_lei (GLEIF)"];
+    s4 [label="screen_adverse_media (GDELT)\n= alert, human-adjudicated (ADR-0003)"];
+  }
+
+  subgraph cluster_gate {
+    label="Gated — opt-in (default OFF)"; style="rounded"; color="#E0A458"; fontcolor="#92400E";
+    node [fillcolor="#FBEFD9", color="#E0A458", fontcolor="#92400E", style="rounded,dashed,filled"];
+    g1 [label="screen_entity + yente + OpenSearch\nflag SCREENING_ENABLED=false\n→ typed error \"screening disabled\"\nin-perimeter · reversible (ADR-0002)"];
+  }
+
+  subgraph cluster_parked {
+    label="Parked / later — out of scope now (reversible)"; style="rounded"; color="#9CA3AF"; fontcolor="#374151";
+    node [fillcolor="#F3F4F6", color="#9CA3AF", fontcolor="#374151", style="rounded,dashed,filled"];
+    p1 [label="HTTP + Traefik + Authentik SSO\n(ADR-0001 — add when remote consumers)"];
+    p2 [label="NATS events · background re-screen\n(→ #18 ongoing monitoring)"];
+    p3 [label="Write / side-effecting actions\n(ADR-0006 — read-only in #1)"];
+  }
+
+  s1 -> g1 [style=invis];
+  g1 -> p1 [style=invis];
+}

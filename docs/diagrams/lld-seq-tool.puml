@@ -1,0 +1,36 @@
+@startuml
+' LLD sequence: a read-only tool call. Render: plantuml -tpng lld-seq-tool.puml
+skinparam shadowing false
+title LLD — Sequence: geocode_address (security pipeline + cache)
+
+actor "Downstream agent" as A
+participant "MCP Server" as S
+participant "SecurityPipeline" as P
+participant "GeocodeUseCase" as U
+participant "ResilientHttpClient" as H
+participant "RedisCache" as C
+participant "BAN API" as B
+participant "Audit" as Au
+
+A -> S : call geocode_address(args)
+S -> P : handle(call)
+P -> P : validate args (Pydantic extra=forbid)
+P -> P : authorize tool (allow-list) + rate limit
+P -> U : execute(input)
+U -> H : get(BAN, query)
+H -> C : get(key)
+alt cache hit
+  C --> H : cached value
+else cache miss
+  H -> B : GET /search  (timeout · retry · breaker)
+  B --> H : 200 payload
+  H -> C : set(key, ttl)
+end
+H --> U : response
+U -> U : map -> GeocodeResult (source, fetched_at)
+U --> P : result
+P -> P : output filter / minimize
+P -> Au : record(allowed, tool, args-hash, latency)
+P --> S : result
+S --> A : GeocodeResult
+@enduml

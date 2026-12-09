@@ -1,0 +1,31 @@
+// Observability — signal → storage wiring (GFG style). Render:
+//   dot -Tpng observability.dot -o observability.png
+digraph obs {
+  label="Observability — signal → storage wiring";
+  labelloc="t"; fontsize=17; fontname="Helvetica"; fontcolor="#14532D";
+  bgcolor="white"; rankdir=LR; nodesep=0.4; ranksep=0.9;
+  node [shape=box, style="rounded,filled", fillcolor="#E3F3E3", color="#86C786",
+        fontname="Helvetica", fontcolor="#14532D", penwidth=1.6, margin="0.2,0.14"];
+  edge [color="#111827", fontname="Helvetica", fontsize=10, penwidth=1.3];
+
+  app [label="App (OTel SDK)\nOTLP :4317 / :4318"];
+  col [label="OTel Collector (local)\npipelines: traces | metrics | logs"];
+  gw  [label="Grafana Cloud\nOTLP gateway (demux by signal)", fillcolor="#CDE8CD"];
+  tempo [label="Tempo\ntraces"];
+  mimir [label="Mimir\nmetrics (PromQL · pushed)"];
+  loki  [label="Loki\nlogs"];
+  graf  [label="Grafana\nvisualization + correlation", fillcolor="#CDE8CD"];
+
+  litellm [label="LiteLLM (#2+ only)", style="rounded,dashed,filled",
+           fillcolor="#F0F7F0", fontcolor="#4B5563", color="#B9D9B9"];
+  lf      [label="Langfuse Cloud\nLLM traces — separate path (#1 has none)",
+           style="rounded,dashed,filled", fillcolor="#F0F7F0", fontcolor="#4B5563", color="#B9D9B9"];
+
+  app -> col [label="OTLP"];
+  col -> gw [label="one OTLP export"];
+  gw -> tempo; gw -> mimir; gw -> loki;
+  tempo -> graf [style=dashed]; mimir -> graf [style=dashed]; loki -> graf [style=dashed];
+  litellm -> lf [style=dashed, label="callback"];
+
+  { rank=same; tempo; mimir; loki; }
+}

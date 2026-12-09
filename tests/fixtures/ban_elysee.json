@@ -1,0 +1,12 @@
+{
+  "type": "FeatureCollection",
+  "features": [{
+    "type": "Feature",
+    "geometry": {"type": "Point", "coordinates": [2.3169, 48.8704]},
+    "properties": {
+      "label": "55 Rue du Faubourg Saint-Honoré 75008 Paris",
+      "citycode": "75108",
+      "score": 0.97
+    }
+  }]
+}

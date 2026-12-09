@@ -1,0 +1,36 @@
+// High-Level Design — component block diagram (GFG style). Render:
+//   dot -Tpng hld-components.dot -o hld-components.png
+digraph hld {
+  label="High-Level Design — Underwriting Data Tool Server (#1)";
+  labelloc="t"; fontsize=18; fontname="Helvetica"; fontcolor="#14532D";
+  bgcolor="white"; rankdir=LR; splines=polyline; nodesep=0.5; ranksep=0.85;
+  node [shape=box, style="rounded,filled", fillcolor="#E3F3E3", color="#86C786",
+        fontname="Helvetica", fontcolor="#14532D", penwidth=1.6, margin="0.2,0.14"];
+  edge [color="#111827", fontname="Helvetica", fontsize=10, penwidth=1.3];
+
+  agents   [label="Downstream agents\n#2 Quote · #7 Claims · #9 Due-diligence"];
+  mcp      [label="MCP server (FastMCP)\nentry + dispatch"];
+  handlers [label="Tool handlers\nrisk-data · compliance"];
+  httpx    [label="Shared httpx client\ntimeout · retry · breaker"];
+  apis     [label="Free external APIs\nBAN · Recherche d'entreprises · Open-Meteo\nFrankfurter · Nager.Date · GLEIF · GDELT"];
+
+  redis    [label="Redis cache\n(underwriting:*)"];
+  yente    [label="yente\nOpenSanctions match"];
+  osearch  [label="OpenSearch\nindex"];
+  obs      [label="Observability — OTel Collector → Grafana Cloud (Tempo · Mimir · Loki)",
+            fillcolor="#CDE8CD"];
+  future   [label="Later / #18 : Authentik SSO (on HTTP) · NATS events · background re-screen",
+            style="rounded,dashed,filled", fillcolor="#F0F7F0", fontcolor="#4B5563", color="#B9D9B9"];
+
+  // primary request path (solid)
+  agents -> mcp -> handlers -> httpx -> apis;
+  handlers -> yente [label="screen"]; yente -> osearch;
+
+  // dependencies (dashed)
+  httpx -> redis [style=dashed, label="cache"];
+  mcp -> obs [style=dashed, label="OTLP"];
+  handlers -> future [style=dashed];
+
+  { rank=same; redis; yente; }
+  { rank=sink; obs; future; }
+}

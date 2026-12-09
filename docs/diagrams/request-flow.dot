@@ -1,0 +1,38 @@
+// Request Flow diagram (GFG style). Render:
+//   dot -Tpng request-flow.dot -o request-flow.png
+digraph reqflow {
+  label="Request Flow — Underwriting Data Tool Server (#1)";
+  labelloc="t"; fontsize=18; fontname="Helvetica"; fontcolor="#14532D";
+  bgcolor="white"; rankdir=LR; splines=polyline; nodesep=0.5; ranksep=0.85;
+  node [shape=box, style="rounded,filled", fillcolor="#E3F3E3", color="#86C786",
+        fontname="Helvetica", fontcolor="#14532D", penwidth=1.6, margin="0.2,0.14"];
+  edge [color="#111827", fontname="Helvetica", fontsize=10, penwidth=1.3];
+
+  agents  [label="Downstream agent"];
+  mcp     [label="MCP server\n(FastMCP · stdio)"];
+  handler [label="Tool handler\n(Pydantic in → out)"];
+  httpx   [label="httpx client"];
+  api     [label="External API\n(or local yente)"];
+
+  redis   [label="Redis cache"];
+  otel    [label="OTel Collector"];
+  grafana [label="Grafana Cloud\nTempo · Mimir · Loki", fillcolor="#CDE8CD"];
+  refresh [label="OpenSanctions\ndataset refresh"];
+
+  // primary request path (solid)
+  agents -> mcp [label="MCP call"];
+  mcp -> handler [label="dispatch"];
+  handler -> httpx [label="fetch"];
+  httpx -> api [label="GET (cache-miss)"];
+  api -> agents [label="result", constraint=false, color="#166534"];
+
+  // async / secondary (dashed)
+  httpx -> redis [style=dashed, label="cache r/w"];
+  mcp -> otel [style=dashed, label="OTLP spans"];
+  otel -> grafana [style=dashed, label="export (async)"];
+  refresh -> api [style=dashed, label="daily reload (async)"];
+
+  legend [shape=note, fillcolor="#FFFFFF", color="#86C786", fontcolor="#14532D",
+          label="solid  →  primary request path\ndashed ┄>  async / secondary (cache · telemetry · refresh)"];
+  { rank=sink; grafana; refresh; legend; }
+}

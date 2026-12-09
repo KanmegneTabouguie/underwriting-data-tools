@@ -1,0 +1,10 @@
+[
+  {"name":"Vladimir Putin","birth_date":"1952-10-07","listed":true,
+   "results":[{"caption":"Vladimir Putin","schema":"Person","score":1.0,
+   "properties":{"name":["Vladimir Putin"],"birthDate":["1952-10-07"],"topics":["sanction"]},
+   "datasets":["us_ofac_sdn"]}]},
+  {"name":"Fictional Clean Fixture","listed":false,"results":[]},
+  {"name":"Vladimir Poutine","listed":false,
+   "results":[{"caption":"Vladimir Putin","schema":"Person","score":0.69,"explanations":{"name_match":{"score":0.69,"query":"Vladimir Poutine"}},
+   "properties":{"name":["Vladimir Putin"],"topics":["sanction"]},"datasets":["us_ofac_sdn"]}]}
+]

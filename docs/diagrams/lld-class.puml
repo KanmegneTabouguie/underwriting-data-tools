@@ -1,0 +1,110 @@
+@startuml
+' LLD class model (hexagonal). Render: plantuml -tpng lld-class.puml
+skinparam shadowing false
+skinparam monochrome false
+title LLD — Class model (hexagonal · ports & adapters)
+
+package "application · ports (interfaces)" {
+  interface HttpPort {
+    +get(url, params): Response
+  }
+  interface CachePort {
+    +get(key): Optional
+    +set(key, value, ttl)
+  }
+  interface ScreeningPort {
+    +match(query): list<Hit>
+  }
+  interface TelemetryPort {
+    +span(name, attrs)
+  }
+  interface AuditPort {
+    +record(event)
+  }
+}
+
+package "application · use-cases" {
+  abstract class ToolUseCase {
+    +execute(input): Result
+  }
+  class GeocodeAddress
+  class LookupCompany
+  class ScreenEntity
+  class LookupLei
+  class AdverseMedia
+}
+ToolUseCase <|-- GeocodeAddress
+ToolUseCase <|-- LookupCompany
+ToolUseCase <|-- ScreenEntity
+ToolUseCase <|-- LookupLei
+ToolUseCase <|-- AdverseMedia
+
+package "domain · models (value objects)" {
+  class GeocodeResult
+  class ScreenResult
+  class Hit
+  class LeiResult
+}
+ScreenResult *-- "0..*" Hit
+
+package "infrastructure · adapters" {
+  class ResilientHttpClient
+  class CircuitBreaker
+  class BanAdapter
+  class YenteAdapter
+  class RedisCacheAdapter
+  class OTelAdapter
+  class AuditLogger
+}
+ResilientHttpClient ..|> HttpPort
+RedisCacheAdapter ..|> CachePort
+YenteAdapter ..|> ScreeningPort
+OTelAdapter ..|> TelemetryPort
+AuditLogger ..|> AuditPort
+ResilientHttpClient *-- CircuitBreaker
+ResilientHttpClient o-- CachePort
+ResilientHttpClient o-- TelemetryPort
+
+package "security · middleware" {
+  class SecurityPipeline {
+    +handle(call): Result
+  }
+  class InputValidator
+  class Authorizer
+  class RateLimiter
+  class OutputFilter
+  class Principal
+}
+SecurityPipeline o-- InputValidator
+SecurityPipeline o-- Authorizer
+SecurityPipeline o-- RateLimiter
+SecurityPipeline o-- OutputFilter
+SecurityPipeline o-- AuditPort
+
+package "mcp_server" {
+  class Server
+  class ToolRegistry
+}
+Server o-- ToolRegistry
+Server o-- SecurityPipeline
+ToolRegistry o-- ToolUseCase
+
+GeocodeAddress o-- HttpPort
+GeocodeAddress ..> GeocodeResult
+ScreenEntity o-- ScreeningPort
+ScreenEntity ..> ScreenResult
+
+package "errors" {
+  class ToolError
+  class ValidationError
+  class UpstreamError
+  class NotFoundError
+  class ScreeningDisabledError
+  class RateLimitedError
+}
+ToolError <|-- ValidationError
+ToolError <|-- UpstreamError
+ToolError <|-- NotFoundError
+ToolError <|-- ScreeningDisabledError
+ToolError <|-- RateLimitedError
+@enduml

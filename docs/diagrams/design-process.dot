@@ -1,0 +1,33 @@
+// System Design Process (GFG 12-step, applied per project). Render:
+//   dot -Tpng design-process.dot -o design-process.png
+digraph proc {
+  label="System Design Process  (applied per project — BMAD Architect / HLD)";
+  labelloc="t"; fontsize=18; fontname="Helvetica"; fontcolor="#14532D";
+  bgcolor="white"; nodesep=0.45; ranksep=0.7;
+  node [shape=box, style="rounded,filled", fillcolor="#E3F3E3", color="#86C786",
+        fontname="Helvetica", fontcolor="#14532D", penwidth=1.6, margin="0.22,0.16"];
+  edge [color="#166534", penwidth=1.6, arrowsize=0.9];
+
+  n01 [label="01\nUnderstand\nRequirements"];
+  n02 [label="02\nEstimate Scale"];
+  n03 [label="03\nIdentify Major\nComponents"];
+  n04 [label="04\nDefine\nCommunication"];
+  n05 [label="05\nDesign\nData Storage"];
+  n06 [label="06\nPlan\nScalability"];
+  n07 [label="07\nPlan\nReliability"];
+  n08 [label="08\nAdd Security\nControls"];
+  n09 [label="09\nDefine Deployment\nArchitecture"];
+  n10 [label="10\nAdd\nObservability"];
+  n11 [label="11\nAnalyze\nTrade-Offs"];
+  n12 [label="12\nValidate\nand Refine", fillcolor="#CDE8CD"];
+
+  { rank=same; n01; n02; n03; n04; }
+  { rank=same; n05; n06; n07; n08; }
+  { rank=same; n09; n10; n11; n12; }
+
+  n01 -> n02 -> n03 -> n04;
+  n05 -> n06 -> n07 -> n08;
+  n09 -> n10 -> n11 -> n12;
+  n04 -> n05;
+  n08 -> n09;
+}
