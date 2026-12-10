@@ -58,6 +58,32 @@ is opt-in, OFF by default (`SCREENING_ENABLED`). Optional GUI to poke tools by h
 > Tests are **offline by design** (recorded fixtures, no live network) so CI stays
 > deterministic. Live/online API testing is planned as a separate, opt-in suite.
 
+## Connect an MCP client (use it, not just test it)
+
+This repo is the **server** half of MCP. You do **not** write a client: an existing host
+app (Claude Desktop, Cursor, Cline, an agent) spawns this process and talks JSON-RPC over
+stdio. Point it at the launch command below.
+
+**MCP Inspector** (GUI, zero config, click the tools by hand):
+```bash
+npx @modelcontextprotocol/inspector uv run underwriting-tools
+```
+
+**Claude Desktop** (and other config-file clients) — add to its MCP config, then restart:
+```json
+{
+  "mcpServers": {
+    "underwriting-tools": {
+      "command": "uv",
+      "args": ["run", "--directory", "/absolute/path/to/underwriting-data-tools", "underwriting-tools"]
+    }
+  }
+}
+```
+On macOS the file is `~/Library/Application Support/Claude/claude_desktop_config.json`. The
+host launches the command, discovers the 8 tools, and calls them for you. To load local
+settings, add `"--env-file", ".env"` before `underwriting-tools` in `args`.
+
 ## Develop
 ```bash
 uv run ruff check .          # lint
