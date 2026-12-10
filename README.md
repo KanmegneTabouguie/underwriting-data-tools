@@ -9,21 +9,57 @@ capabilities (geocoding, company & LEI lookup, peril exposure, FX, sanctions/PEP
 adverse-media screening) as typed, cached, observable tools for downstream agents.
 **Project #1** · read-only · runs on `shared-infra`.
 
-## Quick start
-```bash
-uv sync                      # create .venv + install deps
-cp .env.example .env
-uv run underwriting-tools    # stdio MCP server (an MCP client manages this process)
-```
-`stdout` carries MCP messages; logs + audit go to `stderr`. No API keys — all upstream
-APIs are free/no-auth. Screening (yente/OpenSanctions) is **opt-in, OFF by default**
-(`SCREENING_ENABLED`). Calling tools from a client → [docs/operations/usage.md](docs/operations/usage.md).
+## Quick start (clone, verify, run)
 
-## Develop / test
+**Prerequisites:** Python 3.12+ and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+No API keys (all upstream APIs are free / no-auth).
+
+```bash
+git clone https://github.com/KanmegneTabouguie/underwriting-data-tools.git
+cd underwriting-data-tools
+uv sync                      # create .venv + install deps
+```
+
+**1. Verify in ~10s (offline, deterministic):**
+```bash
+uv run pytest                # golden-fixture contract tests → "106 passed"
+```
+
+**2. See the 8 tools respond** (starts the server, lists its tools, calls one):
+```bash
+uv run python - <<'PY'
+import asyncio, sys
+from mcp import Client, StdioServerParameters
+
+async def main():
+    srv = StdioServerParameters(command=sys.executable, args=["-m", "underwriting_tools"])
+    async with Client(srv) as c:
+        print([t.name for t in (await c.list_tools()).tools])
+        r = await c.call_tool("fx_convert", {"amount": 100, "from_ccy": "EUR", "to_ccy": "USD"})
+        print(r.structured_content)
+
+asyncio.run(main())
+PY
+```
+Expected: the 8 tool names, then a typed result like
+`{'amount_converted': 108.8, 'rate': 1.088, ..., 'source': 'Frankfurter', 'fetched_at': ...}`.
+
+**3. Run it as an MCP server** (stdio; an MCP client normally starts this process):
+```bash
+uv run underwriting-tools    # waits silently for a client on stdin — this is normal
+```
+`stdout` carries MCP messages; logs + audit go to `stderr`. Screening (yente/OpenSanctions)
+is opt-in, OFF by default (`SCREENING_ENABLED`). Optional GUI to poke tools by hand:
+`npx @modelcontextprotocol/inspector uv run underwriting-tools`. Full client guide →
+[docs/operations/usage.md](docs/operations/usage.md).
+
+> Tests are **offline by design** (recorded fixtures, no live network) so CI stays
+> deterministic. Live/online API testing is planned as a separate, opt-in suite.
+
+## Develop
 ```bash
 uv run ruff check .          # lint
 uv run mypy src              # type-check (strict)
-uv run pytest                # tests (no live network)
 ```
 
 ## Evaluation
