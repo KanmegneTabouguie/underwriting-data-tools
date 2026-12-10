@@ -9,7 +9,7 @@ description: "Un serveur MCP pour l'assurance, expliqué simplement : accès sû
 # Donner à un agent IA des outils qu'il peut vraiment utiliser
 
 <p class="lead">J'ai construit un « serveur MCP » : un pont entre un agent IA et le monde réel
-(adresses, entreprises, sanctions). Voici pourquoi ce n'est pas juste « brancher une API » —
+(adresses, entreprises, sanctions). Voici pourquoi ce n'est pas juste « brancher une API »,
 expliqué simplement, pour tout le monde.</p>
 
 ## Le problème, en une phrase
@@ -20,21 +20,23 @@ sur une liste de sanctions. Il a donc besoin d'**outils**.
 
 ## C'est quoi un « serveur MCP » ?
 
-MCP (*Model Context Protocol*) est une façon standard de donner des outils à un agent IA.
+[MCP (*Model Context Protocol*)](https://modelcontextprotocol.io/) est une façon standard de
+donner des outils à un agent IA.
 
 > Imaginez une prise électrique universelle : n'importe quel agent peut s'y brancher et utiliser
 > les mêmes outils, sans câblage sur mesure.
 
-Mon serveur expose **8 outils** pour l'assurance :
+Mon serveur expose **8 outils** pour l'assurance. Chacun s'appuie sur une source publique
+officielle (les liens pointent vers leur documentation) :
 
-- **Géocoder** une adresse française (où se situe le risque ?)
-- **Retrouver** une entreprise par nom ou numéro SIREN
-- **Estimer** l'exposition météo (inondation, tempête, chaleur)
-- **Convertir** un montant entre devises
-- **Lister** les jours fériés d'un pays
-- **Contrôler** sanctions & personnes politiquement exposées (PEP)
-- **Identifier** une entité juridique (code LEI) et sa maison mère
-- **Détecter** la presse négative (*adverse media*)
+- **Géocoder** une adresse française, où se situe le risque ? ([BAN / API Adresse](https://adresse.data.gouv.fr/api-doc/adresse))
+- **Retrouver** une entreprise par nom ou SIREN ([Recherche d'entreprises](https://recherche-entreprises.api.gouv.fr/docs))
+- **Estimer** l'exposition météo, inondation, tempête, chaleur ([Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api))
+- **Convertir** un montant entre devises ([Frankfurter](https://frankfurter.dev/))
+- **Lister** les jours fériés d'un pays ([Nager.Date](https://date.nager.at/Api))
+- **Contrôler** sanctions et personnes politiquement exposées, PEP ([OpenSanctions](https://www.opensanctions.org/) via [yente](https://www.opensanctions.org/docs/yente/))
+- **Identifier** une entité juridique et sa maison mère, code LEI ([GLEIF](https://www.gleif.org/en/lei-data/gleif-api))
+- **Détecter** la presse négative, *adverse media* ([GDELT](https://www.gdeltproject.org/data.html))
 
 ## Pourquoi un serveur MCP ? (le vrai problème qu'il règle)
 
@@ -66,7 +68,7 @@ quand il faut des **clés/identifiants** pour accéder à un système, où les r
 <div class="card">
 
 Avec un serveur MCP, tout cela est **centralisé au même endroit** : autorisations, limites,
-journal d'audit, et gestion des secrets — au lieu d'être **dispersé (et dupliqué) dans chaque
+journal d'audit, et gestion des secrets, au lieu d'être **dispersé (et dupliqué) dans chaque
 application**, ce qui multiplie les risques de fuite.
 
 **On sécurise une seule porte, pas dix.**
@@ -79,13 +81,13 @@ application**, ce qui multiplie les risques de fuite.
 
 Une API classique renvoie de longues réponses techniques, pensées pour des développeurs. Donner
 ça brut à une IA, c'est cher et source d'erreurs. Mon serveur **traduit** ces réponses en données
-propres, typées et minimales — exactement ce dont l'agent a besoin, et rien de plus.
+propres, typées et minimales : exactement ce dont l'agent a besoin, et rien de plus.
 
 ### 2. Économiser des « tokens » (donc de l'argent)
 
 Une IA facture au *token* (morceau de texte) : plus le contexte est gros, plus ça coûte. J'ai
 **mesuré** : en ne renvoyant qu'une seule représentation du résultat au lieu de deux, on divise par
-deux le coût de la réponse. Honnêteté : ça n'économise que si la donnée brute est volumineuse — pour
+deux le coût de la réponse. Honnêteté : ça n'économise que si la donnée brute est volumineuse. Pour
 une API déjà minuscule, la vraie valeur est la fiabilité, pas le coût.
 
 ### 3. La sécurité d'abord
@@ -104,7 +106,7 @@ une API déjà minuscule, la vraie valeur est la fiabilité, pas le coût.
 ### 4. La conformité, à la bonne couche
 
 Assurance = secteur régulé. Ce composant respecte le **RGPD** et la **lutte anti-blanchiment
-(LCB-FT)**. L'*AI Act*, lui, s'applique aux agents qui *utiliseront* ces outils — pas à cette brique
+(LCB-FT)**. L'*AI Act*, lui, s'applique aux agents qui *utiliseront* ces outils, pas à cette brique
 technique, qui ne contient aucune IA.
 
 ## Comment c'est construit (sans jargon)
