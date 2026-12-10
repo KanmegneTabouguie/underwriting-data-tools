@@ -15,6 +15,8 @@ from mcp import types
 from mcp.server.context import CallNext, HandlerResult, ServerRequestContext
 from pydantic import BaseModel, ValidationError
 
+from underwriting_tools.security.authz import Authorizer, ScopeAuthorizer, stdio_principal
+
 PUBLIC_HOSTS = frozenset(
     {
         "data.geopf.fr",
@@ -63,6 +65,7 @@ class SecurityPipeline:
         self.models: dict[str, tuple[type[BaseModel], type[BaseModel]]] = {}
         configured = os.getenv("UNDERWRITING_ALLOWED_TOOLS")
         self.allowed = None if configured is None else {s.strip() for s in configured.split(",")}
+        self.authorizer: Authorizer = ScopeAuthorizer()
         # One stdio server process represents one local execution-context principal.
         self.recent: deque[float] = deque()
         self.active = 0
@@ -87,7 +90,8 @@ class SecurityPipeline:
         decision, outcome = "deny", "security_error"
         admitted = False
         try:
-            principal = f"stdio:uid:{os.getuid()}"
+            caller = stdio_principal()
+            principal = caller.subject
             params = ctx.params or {}
             name = params.get("name")
             args = params.get("arguments", {})
@@ -97,6 +101,10 @@ class SecurityPipeline:
                 raise Denied("permission_denied")
             tool = name
             if ctx.request is not None or (self.allowed is not None and name not in self.allowed):
+                raise Denied("permission_denied")
+            # Scope authorization (RBAC seam): stdio principal holds all read scopes, so this
+            # is permissive today; a real OIDC principal at #21 carries a subset and gets denied.
+            if not self.authorizer.authorize(caller, TOOL_SCOPES[name]):
                 raise Denied("permission_denied")
             inputs, output = self.models[name]
             if len(raw) > 16384 or not isinstance(args, dict):

@@ -16,6 +16,7 @@ error). "Reversible" = changeable without rework of other decisions.
 | [0008](0008-deny-by-default-fail-closed.md) | **Deny-by-default, fail-closed** MCP security pipeline | Accepted |
 | [0009](0009-secure-layered-architecture.md) | **Secure layered** structure (mcp/security/app/domain/infra/obs) | Accepted · reversible |
 | [0010](0010-python-tooling-uv.md) | Python tooling = **uv + src-layout + strict gates** (not pip) | Accepted · reversible |
+| [0011](0011-authorization-model.md) | **Authorization seam** (scope/Principal/Authorizer) at stdio; RBAC/ABAC at HTTP (#21) | Accepted · reversible |
 
 Security docs: [threat-model.md](../threat-model.md) · [permissions-matrix.md](../permissions-matrix.md) · [data-classification.md](../data-classification.md) · [security-policy.md](../security-policy.md).
 

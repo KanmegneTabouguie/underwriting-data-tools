@@ -24,3 +24,9 @@ to user+tool+args-hash**, and **SoD** — introduced in #18/#20 (see ROADMAP MCP
 **Rule:** a scope (e.g. `riskdata:read`) grants *tool access*, **not** blanket data
 access — object/tenant-level authorization is additionally enforced at the data layer
 once multi-tenant data exists (#21). #1 has no multi-tenant store.
+
+**Implemented seam (ADR-0011):** the scope model + a `Principal` and `Authorizer`
+(`ScopeAuthorizer`) live in `src/underwriting_tools/security/authz.py` and are enforced in
+the pipeline. On stdio the local principal holds **all** read scopes (permissive). At #21 a
+real OIDC principal carries only its granted scopes → the *same* check denies, with no
+pipeline rewrite. RBAC via scopes/roles; ABAC via principal `attributes` + policy `context`.

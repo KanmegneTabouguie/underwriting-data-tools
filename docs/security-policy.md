@@ -8,7 +8,7 @@ Centralized in middleware; any failed check **fails closed** (deny).
 
 1. **Receive** — validate MCP transport + JSON-RPC message structure.
 2. **Authenticate** — stdio: execution-context principal *(HTTP later: OAuth/Authentik — validate signature/introspection, issuer, audience, expiry)*.
-3. **Authorize tool** — allow-listed tool + (future) required scope; deny-by-default.
+3. **Authorize tool** — allow-listed tool + **required scope enforced by `ScopeAuthorizer` against the caller's `Principal`** (permissive on stdio: the local principal holds all read scopes; real RBAC/ABAC at the HTTP boundary #21 — ADR-0011); deny-by-default.
 4. **Validate arguments** — strict Pydantic (`extra="forbid"`), length/range/size limits.
 5. **Authorize resource** — N/A in #1 (no multi-tenant store); mandatory at data layer in #21.
 6. **Business policy** — screening gate (`SCREENING_ENABLED`), thresholds, quotas, risk level.
