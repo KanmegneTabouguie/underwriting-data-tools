@@ -23,5 +23,12 @@ New tests prove `ScopeAuthorizer` **denies** a principal missing the scope.
 ## Pushed
 Branch protection allowed the owner push (`enforce_admins=false`); the 4 required checks run on it.
 
+## Follow-up — unify the env allow-list through the Principal `[verified]`
+`UNDERWRITING_ALLOWED_TOOLS` was a *separate* pipeline check. Moved it onto
+`Principal.allowed_tools` (parsed in `stdio_principal()`); `authorize(principal, tool, scope)`
+now checks **tool allow-list AND scope** — one decision. Dropped `self.allowed` from the
+pipeline. `test_pipeline.py` (env=`fx_convert`) still restricts; added allow-list + empty-list
+tests. Gates: ruff + mypy green, **103 passed**.
+
 ## Rollback
 Remove `authz.py` + the two pipeline hooks + the test; revert the doc/ADR edits.

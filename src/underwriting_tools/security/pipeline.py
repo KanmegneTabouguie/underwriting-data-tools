@@ -63,8 +63,6 @@ def error(code: str) -> types.CallToolResult:
 class SecurityPipeline:
     def __init__(self) -> None:
         self.models: dict[str, tuple[type[BaseModel], type[BaseModel]]] = {}
-        configured = os.getenv("UNDERWRITING_ALLOWED_TOOLS")
-        self.allowed = None if configured is None else {s.strip() for s in configured.split(",")}
         self.authorizer: Authorizer = ScopeAuthorizer()
         # One stdio server process represents one local execution-context principal.
         self.recent: deque[float] = deque()
@@ -100,11 +98,12 @@ class SecurityPipeline:
             if not isinstance(name, str) or name not in self.models or name not in TOOL_SCOPES:
                 raise Denied("permission_denied")
             tool = name
-            if ctx.request is not None or (self.allowed is not None and name not in self.allowed):
+            if ctx.request is not None:
                 raise Denied("permission_denied")
-            # Scope authorization (RBAC seam): stdio principal holds all read scopes, so this
-            # is permissive today; a real OIDC principal at #21 carries a subset and gets denied.
-            if not self.authorizer.authorize(caller, TOOL_SCOPES[name]):
+            # One authorization decision (ADR-0011): the Principal carries its allowed tools
+            # (from UNDERWRITING_ALLOWED_TOOLS) + scopes; the authorizer checks both. On stdio
+            # this is permissive; a real OIDC principal at #21 carries a subset and gets denied.
+            if not self.authorizer.authorize(caller, name, TOOL_SCOPES[name]):
                 raise Denied("permission_denied")
             inputs, output = self.models[name]
             if len(raw) > 16384 or not isinstance(args, dict):

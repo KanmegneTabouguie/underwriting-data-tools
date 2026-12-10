@@ -30,3 +30,5 @@ once multi-tenant data exists (#21). #1 has no multi-tenant store.
 the pipeline. On stdio the local principal holds **all** read scopes (permissive). At #21 a
 real OIDC principal carries only its granted scopes → the *same* check denies, with no
 pipeline rewrite. RBAC via scopes/roles; ABAC via principal `attributes` + policy `context`.
+The `UNDERWRITING_ALLOWED_TOOLS` env restriction is modelled as the principal's `allowed_tools`
+and evaluated by the **same** authorizer — one authorization decision, not two.

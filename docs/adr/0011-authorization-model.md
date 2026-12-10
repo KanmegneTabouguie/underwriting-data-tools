@@ -11,8 +11,10 @@ authorization after the fact is painful (OWASP MCP), so the model must be **desi
 
 ## Decision
 Build the authorization **seam**, enforced **permissively** on stdio — not full enforcement:
-- **`Principal`** (`subject`, `kind`, `scopes`, `roles`, `attributes`) — on stdio: the OS
-  execution-context identity, granted **all read scopes**.
+- **`Principal`** (`subject`, `kind`, `scopes`, `roles`, `attributes`, `allowed_tools`) — on
+  stdio: the OS execution-context identity, granted **all read scopes**.
+  `UNDERWRITING_ALLOWED_TOOLS` becomes the principal's `allowed_tools`, so the env restriction
+  and the scope check are **one authorization decision**, not two scattered checks.
 - **`Authorizer`** port + **`ScopeAuthorizer`** (RBAC): a tool's required scope must be held
   by the principal. Per-tool required scope is declared in `TOOL_SCOPES`.
 - The security pipeline **calls `authorize()` on every tool call**.
