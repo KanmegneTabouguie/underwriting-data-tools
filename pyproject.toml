@@ -36,7 +36,7 @@ line-length = 100
 target-version = "py312"
 # docs/diagrams/*.py are diagram-as-code (mingrammer DSL with long label strings),
 # not application code — lint src + tests, not the diagram scripts.
-extend-exclude = ["docs"]
+extend-exclude = ["docs", "bench"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
