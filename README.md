@@ -25,7 +25,8 @@ uv sync                      # create .venv + install deps
 uv run pytest                # golden-fixture contract tests → "106 passed"
 ```
 
-**2. See the 8 tools respond** (starts the server, lists its tools, calls one):
+**2. See the 8 tools respond** (offline: starts the server, lists its tools, calls one).
+The `EUR→EUR` identity conversion is validated locally, so this needs no network:
 ```bash
 uv run python - <<'PY'
 import asyncio, sys
@@ -35,14 +36,15 @@ async def main():
     srv = StdioServerParameters(command=sys.executable, args=["-m", "underwriting_tools"])
     async with Client(srv) as c:
         print([t.name for t in (await c.list_tools()).tools])
-        r = await c.call_tool("fx_convert", {"amount": 100, "from_ccy": "EUR", "to_ccy": "USD"})
+        r = await c.call_tool("fx_convert", {"amount": 100, "from_ccy": "EUR", "to_ccy": "EUR"})
         print(r.structured_content)
 
 asyncio.run(main())
 PY
 ```
 Expected: the 8 tool names, then a typed result like
-`{'amount_converted': 108.8, 'rate': 1.088, ..., 'source': 'Frankfurter', 'fetched_at': ...}`.
+`{'amount_converted': 100.0, 'rate': 1.0, 'from_ccy': 'EUR', 'to_ccy': 'EUR', ..., 'source': 'Frankfurter', 'fetched_at': ...}`.
+(Other currency pairs, e.g. `EUR→USD`, call the live Frankfurter API.)
 
 **3. Run it as an MCP server** (stdio; an MCP client normally starts this process):
 ```bash
