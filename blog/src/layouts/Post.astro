@@ -1,0 +1,44 @@
+---
+const { frontmatter } = Astro.props;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{frontmatter.title}</title>
+    <meta name="description" content={frontmatter.description} />
+    <style is:global>
+      :root {
+        --ink:#1b2430; --muted:#5b6b7a; --bg:#fcfdff; --card:#eef6f1; --accent:#1f7a4d; --line:#e2e9f0;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin:0; background:var(--bg); color:var(--ink);
+        font:18px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      }
+      main { max-width: 720px; margin: 0 auto; padding: 44px 20px 72px; }
+      h1 { font-size: clamp(28px, 5vw, 40px); line-height:1.2; margin: 0 0 6px; }
+      h2 { font-size: 24px; margin: 40px 0 10px; }
+      h3 { font-size: 19px; margin: 26px 0 6px; }
+      .lead { font-size: 20px; color: var(--muted); }
+      a { color: var(--accent); }
+      blockquote { margin:18px 0; padding:4px 18px; border-left:4px solid var(--accent); color:var(--muted); font-style:italic; }
+      code { background:#eef2f6; padding:1px 6px; border-radius:6px; font-size:.92em; }
+      .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin:18px 0; }
+      ul { padding-left: 1.2em; }
+      .tag { display:inline-block; background:#e7f1ea; color:var(--accent); border-radius:999px; padding:3px 11px; font-size:13px; margin:3px 4px 0 0; }
+      footer { margin-top:48px; border-top:1px solid var(--line); padding-top:16px; color:var(--muted); font-size:15px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <slot />
+      <footer>
+        Écrit par Andre — Mastère 2, Ingénierie IA ·
+        <a href="https://github.com/KanmegneTabouguie/underwriting-data-tools">code sur GitHub</a>
+      </footer>
+    </main>
+  </body>
+</html>
