@@ -26,6 +26,13 @@ uv run mypy src              # type-check (strict)
 uv run pytest                # tests (no live network)
 ```
 
+## Evaluation
+The quality gate is **deterministic golden-fixture contract tests** — no LLM, no live
+network. Each tool is checked against a recorded real upstream response in `tests/fixtures/`
+and asserted for schema + known-value accuracy (a known address → expected INSEE code; a
+known SIREN / LEI → expected entity; a fixed-date FX rate; a listed entity → a scored hit;
+a known public holiday). Run `uv run pytest`; CI + security + supply-chain gate every push.
+
 ## Layout (hexagonal + secure-layered)
 ```
 src/underwriting_tools/
