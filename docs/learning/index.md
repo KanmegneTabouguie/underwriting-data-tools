@@ -12,6 +12,7 @@ docs so you can reproduce, explain and extend it without an agent.
 | [MISSION-004](missions/MISSION-004/mission.md) | CI pipeline (GitHub Actions) | 1.3 | ✅ done (CI green on GitHub) |
 | [MISSION-005](missions/MISSION-005/mission.md) | Supply-chain CI — SCA · SAST · SBOM · secret scan | 1.5 | ✅ done (green on GitHub) |
 | [MISSION-006](missions/MISSION-006/mission.md) | Golden-fixture eval gate (project closer) | 3.3 | ✅ done (98 tests green) |
+| [MISSION-007](missions/MISSION-007/mission.md) | Authorization seam (RBAC/ABAC-ready) | authz | ✅ done (102 tests green) |
 
 ## Concepts (write-once, reused across missions)
 - [uv & pyproject](concepts/uv-and-pyproject.md) — dependency & env management
@@ -20,6 +21,7 @@ docs so you can reproduce, explain and extend it without an agent.
 - [graceful degradation](concepts/graceful-degradation.md) — best-effort dependencies (cache/telemetry)
 - [OpenTelemetry basics](concepts/opentelemetry-basics.md) — OTLP · resource attrs · env-driven
 - [CI with GitHub Actions](concepts/ci-github-actions.md) — workflows · jobs · reproducible gates
+- [RBAC / ABAC & the authz seam](concepts/rbac-abac-authz-seam.md) — authN vs authZ · scopes · boundary
 
 ## Progress
 See [progress.md](progress.md).
