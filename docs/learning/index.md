@@ -10,6 +10,7 @@ docs so you can reproduce, explain and extend it without an agent.
 | [MISSION-002](missions/MISSION-002/mission.md) | shared-infra onboarding — Redis cache + OTel telemetry | 1.2 | ✅ done (7 tests green) |
 | [MISSION-003](missions/MISSION-003/mission.md) | Resilient upstream reads (HTTP client + breaker) | 3.2 | ✅ done |
 | [MISSION-004](missions/MISSION-004/mission.md) | CI pipeline (GitHub Actions) | 1.3 | ✅ done (CI green on GitHub) |
+| [MISSION-005](missions/MISSION-005/mission.md) | Supply-chain CI — SCA · SAST · SBOM · secret scan | 1.5 | ✅ done (green on GitHub) |
 
 ## Concepts (write-once, reused across missions)
 - [uv & pyproject](concepts/uv-and-pyproject.md) — dependency & env management

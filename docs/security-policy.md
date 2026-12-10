@@ -57,3 +57,10 @@ Evidence that a control works, not just that middleware exists:
 Owner: platform/you. Tool inventory = [permissions-matrix.md](permissions-matrix.md).
 Incident/kill-switch: disable a tool via the registry / `SCREENING_ENABLED=false`;
 revoke nothing (no secrets). Periodic threat-model review each release.
+
+Changes to dependencies, CI workflows, container build files, authentication/authorization,
+or tool execution policy require review before merge. Triage scanner findings promptly; target
+remediation is **24 hours for critical**, **7 days for high**, **30 days for moderate**, and
+**90 days for low** severity. If a fix cannot meet its target, record the owner, rationale,
+mitigation, and revised date in the relevant issue. These are project policy targets; repository
+branch-protection settings enforce review separately.
