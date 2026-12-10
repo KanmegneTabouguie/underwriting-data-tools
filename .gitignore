@@ -17,6 +17,9 @@ __pycache__/
 # OS
 .DS_Store
 
+# Personal / not for the repo
+linkedin-post.md
+
 # Local GDELT index and SQLite transaction files
 /var/gdelt.sqlite3*
 

@@ -86,9 +86,19 @@ propres, typées et minimales : exactement ce dont l'agent a besoin, et rien de 
 ### 2. Économiser des « tokens » (donc de l'argent)
 
 Une IA facture au *token* (morceau de texte) : plus le contexte est gros, plus ça coûte. J'ai
-**mesuré** : en ne renvoyant qu'une seule représentation du résultat au lieu de deux, on divise par
-deux le coût de la réponse. Honnêteté : ça n'économise que si la donnée brute est volumineuse. Pour
-une API déjà minuscule, la vraie valeur est la fiabilité, pas le coût.
+**mesuré** la réponse brute d'une API publique contre la réponse minimisée renvoyée par l'outil
+(tokenizer `o200k_base`, vraies réponses) :
+
+| Outil | API directe (brut) | Outil MCP (minimisé) | Écart |
+|-------|------------------:|-------------:|------:|
+| Géocodage (BAN réel) | 220 | 66 | **−70 %** |
+| Sanctions (`screen_entity`) | 183 | 87 | **−52 %** |
+| Change (`fx_convert`, réel) | 29 | 60 | **+107 %** |
+
+Honnêteté : ça n'économise que si la donnée brute est volumineuse. Pour le géocodage et les
+sanctions, l'agent ne voit que les champs utiles et le gain est net. Pour le change, l'API est
+déjà minuscule et notre résultat ajoute la provenance (source, horodatage) : là, la vraie valeur
+n'est pas le coût mais la **fiabilité** et le **déterminisme**.
 
 ### 3. La sécurité d'abord
 
