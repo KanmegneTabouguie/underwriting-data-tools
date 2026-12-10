@@ -9,35 +9,83 @@ const { frontmatter } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{frontmatter.title}</title>
     <meta name="description" content={frontmatter.description} />
+    <link rel="alternate" type="application/rss+xml" title="Andre Kanmegne — notes" href="/underwriting-data-tools/rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Roboto:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
     <style is:global>
+      /* Google / Material light theme, aligned with kanmegne.com */
       :root {
-        --ink:#1b2430; --muted:#5b6b7a; --bg:#fcfdff; --card:#eef6f1; --accent:#1f7a4d; --line:#e2e9f0;
+        --ink: #202124;        /* grey-900 */
+        --muted: #5f6368;      /* grey-700 */
+        --bg: #ffffff;
+        --card: #f8f9fa;       /* grey-50 */
+        --accent: #1a73e8;     /* Google Blue */
+        --accent-ink: #1967d2;
+        --accent-tint: #e8f0fe;
+        --line: #dadce0;       /* grey-300 */
+        --radius: 16px;
       }
       * { box-sizing: border-box; }
       body {
-        margin:0; background:var(--bg); color:var(--ink);
-        font:18px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        font-size: 18px;
+        line-height: 1.7;
+        letter-spacing: -0.005em;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
       }
-      main { max-width: 720px; margin: 0 auto; padding: 44px 20px 72px; }
-      h1 { font-size: clamp(28px, 5vw, 40px); line-height:1.2; margin: 0 0 6px; }
-      h2 { font-size: 24px; margin: 40px 0 10px; }
-      h3 { font-size: 19px; margin: 26px 0 6px; }
-      .lead { font-size: 20px; color: var(--muted); }
-      a { color: var(--accent); }
-      blockquote { margin:18px 0; padding:4px 18px; border-left:4px solid var(--accent); color:var(--muted); font-style:italic; }
-      code { background:#eef2f6; padding:1px 6px; border-radius:6px; font-size:.92em; }
-      .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 20px; margin:18px 0; }
+      main { max-width: 720px; margin: 0 auto; padding: 48px 20px 72px; }
+      h1, h2, h3 { font-family: "Figtree", "Roboto", sans-serif; letter-spacing: -0.02em; }
+      h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.15; margin: 0 0 8px; font-weight: 700; }
+      h2 { font-size: 26px; line-height: 1.25; margin: 46px 0 10px; font-weight: 700; }
+      h3 { font-size: 20px; margin: 30px 0 6px; font-weight: 600; }
+      .lead { font-size: 20px; color: var(--muted); line-height: 1.6; }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      p { margin: 14px 0; }
+      blockquote {
+        margin: 20px 0; padding: 12px 18px;
+        border-left: 3px solid var(--accent);
+        background: var(--accent-tint);
+        color: #3c4043; border-radius: 0 8px 8px 0;
+      }
+      code {
+        background: #f1f3f4; padding: 1px 6px; border-radius: 6px;
+        font-size: .92em; font-family: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .card {
+        background: var(--card); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 18px 22px; margin: 22px 0;
+      }
       ul { padding-left: 1.2em; }
-      .tag { display:inline-block; background:#e7f1ea; color:var(--accent); border-radius:999px; padding:3px 11px; font-size:13px; margin:3px 4px 0 0; }
-      footer { margin-top:48px; border-top:1px solid var(--line); padding-top:16px; color:var(--muted); font-size:15px; }
+      li { margin: 4px 0; }
+      .tag {
+        display: inline-block; background: var(--accent-tint); color: var(--accent-ink);
+        border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 500; margin: 3px 4px 0 0;
+      }
+      table { border-collapse: collapse; width: 100%; margin: 20px 0; font-size: 15px; }
+      th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; }
+      th { background: #f1f3f4; font-weight: 600; }
+      footer {
+        margin-top: 52px; border-top: 1px solid var(--line);
+        padding-top: 16px; color: var(--muted); font-size: 15px;
+      }
     </style>
   </head>
   <body>
     <main>
       <slot />
       <footer>
-        Écrit par Andre — Mastère 2, Ingénierie IA ·
-        <a href="https://github.com/KanmegneTabouguie/underwriting-data-tools">code sur GitHub</a>
+        Écrit par Andre Kanmegne, Software Engineer + AI Engineer ·
+        <a href="https://github.com/KanmegneTabouguie/underwriting-data-tools">code sur GitHub</a> ·
+        <a href="https://kanmegne.com/en">portfolio</a>
       </footer>
     </main>
   </body>
