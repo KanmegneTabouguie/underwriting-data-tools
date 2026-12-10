@@ -89,7 +89,13 @@ def build_server() -> MCPServer[Services]:
         invoke.__signature__ = inspect.Signature(parameters, return_annotation=output)  # type: ignore[attr-defined]
         server.add_tool(invoke, name=tool.__name__, description=description, structured_output=True)
 
-    register(geocode_address, GeocodeInput, GeocodeResult, "Geocode a French address using BAN.")
+    register(
+        geocode_address,
+        GeocodeInput,
+        GeocodeResult,
+        "Geocode a French address (BAN): returns the normalized label, lat/lon, the 5-digit "
+        "INSEE commune code, and a 0-1 match score (higher = better).",
+    )
     register(
         lookup_company,
         CompanyLookupInput,
@@ -106,14 +112,17 @@ def build_server() -> MCPServer[Services]:
         fx_convert,
         FxInput,
         FxResult,
-        "Convert an amount at the latest or a historical exchange rate.",
+        "Convert an amount at the latest or a historical rate (Frankfurter): returns "
+        "amount_converted, the rate used, and its effective date.",
     )
     register(list_public_holidays, HolidaysInput, Holidays, "List holidays for a country and year.")
     register(
         screen_entity,
         ScreenInput,
         ScreenResult,
-        "Screen a person or company against local lists for human review.",
+        "Screen a person or company against local sanctions/PEP lists (OpenSanctions): returns "
+        "decision=review|clear and hits (match_score 0-1, source datasets, matched_fields) for "
+        "human review — never an automated decision.",
         "cache",
     )
     register(

@@ -10,6 +10,11 @@ in the server environment to restrict that set, for example
 calls. Discovery still lists registered tools. The independent
 `SCREENING_ENABLED` gate applies to sanctions screening.
 
+`UNDERWRITING_RESULT_CHANNEL` selects which result representation the server forwards:
+`both` (default, maximum host compatibility — sends `structured_content` plus a text
+fallback) or `structured`/`text` (a single channel, roughly halving result tokens for
+structured-aware hosts).
+
 The middleware validates arguments, limits each process to five active calls
 and 60 admissions per rolling minute, and applies a five-second execution
 timeout. Arguments are limited to 16 KiB of compact JSON and structured

@@ -64,6 +64,10 @@ class SecurityPipeline:
     def __init__(self) -> None:
         self.models: dict[str, tuple[type[BaseModel], type[BaseModel]]] = {}
         self.authorizer: Authorizer = ScopeAuthorizer()
+        # Priority 4: which result representation the server forwards.
+        # "both" (default, host-compat) sends structured_content AND a text fallback;
+        # "structured"/"text" send a single channel (~halves result tokens).
+        self.channel = os.getenv("UNDERWRITING_RESULT_CHANNEL", "both")
         # One stdio server process represents one local execution-context principal.
         self.recent: deque[float] = deque()
         self.active = 0
@@ -75,6 +79,17 @@ class SecurityPipeline:
             raise Denied("rate_limited")
         self.recent.append(now)
         self.active += 1
+
+    def render(self, obj: Any, text: str) -> types.CallToolResult:
+        """Forward one useful representation per `self.channel` (Priority 4)."""
+        if self.channel == "structured":
+            return types.CallToolResult(structured_content=obj, content=[])
+        if self.channel == "text":
+            return types.CallToolResult(content=[types.TextContent(type="text", text=text)])
+        return types.CallToolResult(
+            structured_content=obj,
+            content=[types.TextContent(type="text", text=text)],
+        )
 
     async def __call__(
         self, ctx: ServerRequestContext[Any, Any], call_next: CallNext
@@ -140,10 +155,7 @@ class SecurityPipeline:
             if len(text.encode()) > 1024 * 1024:
                 raise Denied("response_too_large")
             outcome = "success"
-            return types.CallToolResult(
-                structured_content=json.loads(text),
-                content=[types.TextContent(type="text", text=text)],
-            )
+            return self.render(json.loads(text), text)
         except Denied as exc:
             decision, outcome = "deny", str(exc)
             return error(outcome)

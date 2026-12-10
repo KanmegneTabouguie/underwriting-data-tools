@@ -13,6 +13,8 @@ docs so you can reproduce, explain and extend it without an agent.
 | [MISSION-005](missions/MISSION-005/mission.md) | Supply-chain CI — SCA · SAST · SBOM · secret scan | 1.5 | ✅ done (green on GitHub) |
 | [MISSION-006](missions/MISSION-006/mission.md) | Golden-fixture eval gate (project closer) | 3.3 | ✅ done (98 tests green) |
 | [MISSION-007](missions/MISSION-007/mission.md) | Authorization seam (RBAC/ABAC-ready) | authz | ✅ done (102 tests green) |
+| [MISSION-008](missions/MISSION-008/mission.md) | Token baseline (agent-ready, Priority 1) | plan | ✅ done (measured) |
+| [MISSION-009](missions/MISSION-009/mission.md) | One result representation + field descriptions (Priority 4) | plan | ✅ done (106 tests) |
 
 ## Concepts (write-once, reused across missions)
 - [uv & pyproject](concepts/uv-and-pyproject.md) — dependency & env management
