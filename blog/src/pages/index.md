@@ -52,6 +52,29 @@ Avec un serveur MCP : **on l'écrit une fois, tout le monde l'utilise.** Un bug 
 partout. Un outil amélioré = amélioré pour tous les agents. (C'est le principe *« ne te répète
 pas »*.)
 
+### Là où ça paie vraiment : à l'échelle, pour une flotte d'agents
+
+C'est le point clé, et il est souvent mal compris. Le vrai intérêt de MCP n'est pas l'économie de
+tokens sur un appel (on verra plus bas que c'est parfois même négatif). C'est un gain
+**combinatoire**, qui apparaît quand une organisation a **beaucoup d'outils** et veut un **système
+agentique avec plusieurs agents**.
+
+<div class="card">
+
+Sans MCP, le coût d'intégration est **N outils fois M agents** : chaque agent (devis, sinistres,
+conformité, fraude...) réécrit l'accès à chaque outil. Avec plusieurs modèles (Claude, GPT,
+Mistral...), ça devient **N fois M fois K**.
+
+Avec MCP, c'est **N plus M** : chaque outil est écrit **une seule fois**, et tous les agents et
+tous les modèles s'y branchent via le même contrat standard.
+
+</div>
+
+Conséquence honnête : pour **un seul outil et un seul agent**, un serveur MCP est presque du
+sur-engineering. Mais pour une **flotte d'agents qui partagent un catalogue d'outils**, il devient
+la fondation : plus il y a d'outils et d'agents, plus le gain est fort (réutilisation, cohérence,
+et une seule porte de sécurité à surveiller au lieu de dix).
+
 ### MCP plutôt qu'une API « classique »
 
 Une API est faite pour des **applications** (et des développeurs). MCP est fait pour des
