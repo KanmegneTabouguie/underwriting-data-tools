@@ -36,6 +36,43 @@ Mon serveur expose **8 outils** pour l'assurance :
 - **Identifier** une entité juridique (code LEI) et sa maison mère
 - **Détecter** la presse négative (*adverse media*)
 
+## Pourquoi un serveur MCP ? (le vrai problème qu'il règle)
+
+### Sans lui : on réécrit sans cesse la même chose
+
+Chaque nouvel agent (devis, sinistres, conformité…) a besoin des **mêmes briques** : géocoder
+une adresse, retrouver une entreprise, gérer les erreurs réseau, mettre en cache, respecter les
+limites. Sans serveur partagé, on **recopie ce code dans chaque projet**. Résultat : des versions
+qui divergent, un bug corrigé à un endroit mais pas ailleurs, et personne ne sait quelle est la
+« bonne » version.
+
+Avec un serveur MCP : **on l'écrit une fois, tout le monde l'utilise.** Un bug corrigé = corrigé
+partout. Un outil amélioré = amélioré pour tous les agents. (C'est le principe *« ne te répète
+pas »*.)
+
+### MCP plutôt qu'une API « classique »
+
+Une API est faite pour des **applications** (et des développeurs). MCP est fait pour des
+**agents IA** : c'est un **standard**.
+
+> Conséquence : le **même** serveur MCP fonctionne avec différents agents et différents modèles
+> (Claude, GPT, Mistral…), sans re-câblage. On ne refait pas l'intégration à chaque nouvel assistant.
+
+### Un seul endroit pour la sécurité et l'authentification
+
+Qui a le droit d'appeler quel outil ? Combien d'appels par minute ? Quelles traces garder ? Et
+quand il faut des **clés/identifiants** pour accéder à un système, où les ranger en sécurité ?
+
+<div class="card">
+
+Avec un serveur MCP, tout cela est **centralisé au même endroit** : autorisations, limites,
+journal d'audit, et gestion des secrets — au lieu d'être **dispersé (et dupliqué) dans chaque
+application**, ce qui multiplie les risques de fuite.
+
+**On sécurise une seule porte, pas dix.**
+
+</div>
+
 ## Pourquoi ce n'est pas juste « brancher une API »
 
 ### 1. Les API parlent « humain », pas « IA »

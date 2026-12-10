@@ -16,6 +16,7 @@ La vraie leçon ? 𝗜𝗻𝗴𝗲́𝗻𝗶𝗲𝘂𝗿 𝗜𝗔 ≠ « 𝗯�
 💰 Coût : j'ai *mesuré* les tokens — une seule représentation du résultat = coût divisé par 2.
 ⚖️ Conformité : RGPD + LCB-FT à la bonne couche (l'AI Act, lui, vise les agents qui utilisent l'outil).
 🏗️ Qualité : architecture hexagonale, 100+ tests, CI/CD, scan de sécurité, SBOM.
+♻️ Réutilisable : on écrit l'intégration UNE fois, tous les agents (et tous les modèles : Claude, GPT, Mistral…) l'utilisent. Fini de recopier le même code partout — et on sécurise une seule porte, pas dix.
 
 Le tout en public et open source. Prochaine étape : un agent qui utilise réellement ces outils.
 
