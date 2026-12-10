@@ -1,15 +1,39 @@
 ---
 const { frontmatter } = Astro.props;
+
+const locale = Astro.currentLocale === 'en' ? 'en' : 'fr';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const frHref = `${base}/`;
+const enHref = `${base}/en/`;
+const rssHref = locale === 'en' ? `${base}/en/rss.xml` : `${base}/rss.xml`;
+const siteFr = 'https://kanmegnetabouguie.github.io/underwriting-data-tools/';
+const siteEn = 'https://kanmegnetabouguie.github.io/underwriting-data-tools/en/';
+
+const ui = {
+  fr: {
+    footer: 'Écrit par Andre Kanmegne, Software Engineer + AI Engineer',
+    code: 'code sur GitHub',
+    portfolio: 'portfolio',
+  },
+  en: {
+    footer: 'Written by Andre Kanmegne, Software Engineer + AI Engineer',
+    code: 'code on GitHub',
+    portfolio: 'portfolio',
+  },
+}[locale];
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{frontmatter.title}</title>
     <meta name="description" content={frontmatter.description} />
-    <link rel="alternate" type="application/rss+xml" title="Andre Kanmegne — notes" href="/underwriting-data-tools/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Andre Kanmegne — notes" href={rssHref} />
+    <link rel="alternate" hreflang="fr" href={siteFr} />
+    <link rel="alternate" hreflang="en" href={siteEn} />
+    <link rel="alternate" hreflang="x-default" href={siteFr} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -77,15 +101,25 @@ const { frontmatter } = Astro.props;
         margin-top: 52px; border-top: 1px solid var(--line);
         padding-top: 16px; color: var(--muted); font-size: 15px;
       }
+      /* Language switcher */
+      .langbar { display: flex; justify-content: flex-end; gap: 8px; align-items: center; font-size: 14px; }
+      .langbar a { color: var(--muted); text-decoration: none; padding: 2px 8px; border-radius: 999px; }
+      .langbar a.active { color: var(--accent-ink); background: var(--accent-tint); font-weight: 600; }
+      .langbar span { color: var(--line); }
     </style>
   </head>
   <body>
     <main>
+      <nav class="langbar" aria-label="Language">
+        <a href={frHref} class={locale === 'fr' ? 'active' : ''} aria-current={locale === 'fr' ? 'page' : undefined}>FR</a>
+        <span>·</span>
+        <a href={enHref} class={locale === 'en' ? 'active' : ''} aria-current={locale === 'en' ? 'page' : undefined}>EN</a>
+      </nav>
       <slot />
       <footer>
-        Écrit par Andre Kanmegne, Software Engineer + AI Engineer ·
-        <a href="https://github.com/KanmegneTabouguie/underwriting-data-tools">code sur GitHub</a> ·
-        <a href="https://kanmegne.com/en">portfolio</a>
+        {ui.footer} ·
+        <a href="https://github.com/KanmegneTabouguie/underwriting-data-tools">{ui.code}</a> ·
+        <a href="https://kanmegne.com/en">{ui.portfolio}</a>
       </footer>
     </main>
   </body>
