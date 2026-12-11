@@ -9,6 +9,15 @@ capabilities (geocoding, company & LEI lookup, peril exposure, FX, sanctions/PEP
 adverse-media screening) as typed, cached, observable tools for downstream agents.
 **Project #1** · read-only · runs on `shared-infra`.
 
+## System design
+
+![underwriting-tools system design](docs/architecture.png)
+
+Modular monolith, structured **hexagonally**: the domain and use-cases are pure and depend only on
+**ports**; every I/O (HTTP, cache, telemetry) is an **adapter**. Full view:
+[docs/architecture.md](docs/architecture.md). Regenerate the diagram:
+`uv run --with diagrams python docs/architecture_diagram.py` (needs graphviz `dot`).
+
 ## Proof (real runs)
 
 Real tool calls against live public sources — typed, minimized results carrying their provenance
