@@ -38,6 +38,8 @@ My server exposes **8 tools** for insurance. Each one is backed by an official p
 - **Identify** a legal entity and its parent, LEI code ([GLEIF](https://www.gleif.org/en/lei-data/gleif-api))
 - **Detect** adverse media ([GDELT](https://www.gdeltproject.org/data.html))
 
+![Real tool calls: a geocoded address (BAN) and an FX conversion (Frankfurter), typed and sourced results](/underwriting-data-tools/proof/tool-output.png)
+
 ## Why an MCP server? (the real problem it solves)
 
 ### Without it: you keep rewriting the same thing
@@ -116,6 +118,8 @@ An AI charges by the *token* (a piece of text): the larger the context, the more
 | Sanctions (`screen_entity`) | 183 | 87 | **−52%** |
 | FX (`fx_convert`, real) | 29 | 60 | **+107%** |
 
+![Measured token comparison: geocoding −70%, sanctions −52%, FX +107%](/underwriting-data-tools/proof/tokens-table.png)
+
 Honesty: this only saves if the raw data is large. For geocoding and sanctions, the agent only
 sees the useful fields and the gain is clear. For FX, the API is already tiny and our result adds
 provenance (source, timestamp): there, the real value is not cost but **reliability** and
@@ -148,6 +152,8 @@ Like real enterprise software, not a demo:
 - more than **100 automated tests** that run on every change;
 - continuous integration: code quality, typing, tests, security scanning, dependency inventory;
 - decisions documented and verified in code.
+
+![The test suite: 106 tests passing](/underwriting-data-tools/proof/tests-terminal.png)
 
 ## What I take away from it
 

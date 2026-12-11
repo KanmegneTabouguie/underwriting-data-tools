@@ -9,6 +9,23 @@ capabilities (geocoding, company & LEI lookup, peril exposure, FX, sanctions/PEP
 adverse-media screening) as typed, cached, observable tools for downstream agents.
 **Project #1** · read-only · runs on `shared-infra`.
 
+## Proof (real runs)
+
+Real tool calls against live public sources — typed, minimized results carrying their provenance
+(source + timestamp):
+
+![Real tool calls: BAN geocode + Frankfurter FX, typed and sourced](blog/public/proof/tool-output.png)
+
+The token question, **measured** (`tiktoken o200k_base`) — a real gain when the raw payload is large
+(geocode −70%, sanctions −52%), but honest about when it is not (`fx_convert` grows: the value there
+is reliability + provenance, not token savings):
+
+![Measured token comparison](blog/public/proof/tokens-table.png)
+
+Built like real software — 106 tests passing:
+
+![Test suite passing](blog/public/proof/tests-terminal.png)
+
 ## Quick start (clone, verify, run)
 
 **Prerequisites:** Python 3.12+ and [uv](https://docs.astral.sh/uv/getting-started/installation/).

@@ -38,6 +38,8 @@ officielle (les liens pointent vers leur documentation) :
 - **Identifier** une entité juridique et sa maison mère, code LEI ([GLEIF](https://www.gleif.org/en/lei-data/gleif-api))
 - **Détecter** la presse négative, *adverse media* ([GDELT](https://www.gdeltproject.org/data.html))
 
+![Appels réels des outils : une adresse géocodée (BAN) et un change (Frankfurter), résultats typés et sourcés](/underwriting-data-tools/proof/tool-output.png)
+
 ## Pourquoi un serveur MCP ? (le vrai problème qu'il règle)
 
 ### Sans lui : on réécrit sans cesse la même chose
@@ -118,6 +120,8 @@ Une IA facture au *token* (morceau de texte) : plus le contexte est gros, plus �
 | Sanctions (`screen_entity`) | 183 | 87 | **−52 %** |
 | Change (`fx_convert`, réel) | 29 | 60 | **+107 %** |
 
+![Comparaison mesurée des tokens : géocodage −70 %, sanctions −52 %, change +107 %](/underwriting-data-tools/proof/tokens-table.png)
+
 Honnêteté : ça n'économise que si la donnée brute est volumineuse. Pour le géocodage et les
 sanctions, l'agent ne voit que les champs utiles et le gain est net. Pour le change, l'API est
 déjà minuscule et notre résultat ajoute la provenance (source, horodatage) : là, la vraie valeur
@@ -150,6 +154,8 @@ Comme un vrai logiciel d'entreprise, pas une démo :
 - plus de **100 tests automatisés** qui tournent à chaque modification ;
 - une intégration continue : qualité du code, typage, tests, scan de sécurité, inventaire des dépendances ;
 - des décisions documentées et vérifiées dans le code.
+
+![La suite de tests : 106 tests passent](/underwriting-data-tools/proof/tests-terminal.png)
 
 ## Ce que j'en retire
 

@@ -19,6 +19,7 @@ __pycache__/
 
 # Personal / not for the repo
 linkedin-post.md
+linkedin-assets/
 
 # Local GDELT index and SQLite transaction files
 /var/gdelt.sqlite3*
