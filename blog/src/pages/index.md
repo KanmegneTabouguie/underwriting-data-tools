@@ -188,9 +188,7 @@ propres, typées et minimales : exactement ce dont l'agent a besoin, et rien de 
 
 ### 2. Économiser des « tokens » (donc de l'argent)
 
-Une IA facture au *token* (morceau de texte) : plus le contexte est gros, plus ça coûte. J'ai
-**mesuré** la réponse brute d'une API publique contre la réponse minimisée renvoyée par l'outil
-(tokenizer `o200k_base`, vraies réponses) :
+J’ai comparé la taille des réponses brutes et normalisées avec `o200k_base`. Le géocodage et le change utilisent des réponses d’API réelles. Pour les sanctions, j’ai utilisé un exemple de test local de yente. Ces chiffres portent sur un seul résultat, avant que le client choisisse ce qu’il transmet au modèle.
 
 | Outil | API directe (brut) | Outil MCP (minimisé) | Écart |
 |-------|------------------:|-------------:|------:|
@@ -200,10 +198,7 @@ Une IA facture au *token* (morceau de texte) : plus le contexte est gros, plus �
 
 ![Comparaison mesurée des tokens : géocodage −70 %, sanctions −52 %, change +107 %](/underwriting-data-tools/proof/tokens-table.png)
 
-Honnêteté : ça n'économise que si la donnée brute est volumineuse. Pour le géocodage et les
-sanctions, l'agent ne voit que les champs utiles et le gain est net. Pour le change, l'API est
-déjà minuscule et notre résultat ajoute la provenance (source, horodatage) : là, la vraie valeur
-n'est pas le coût mais la **fiabilité** et le **déterminisme**.
+Pour le change, l’outil ajoute la source, l’horodatage et les champs typés à une réponse déjà courte. J’ai conservé ces informations pour que le souscripteur puisse vérifier la conversion. Pour le géocodage, le filtrage de la réponse économise 154 tokens. Une fonction Python pourrait réaliser le même filtrage.
 
 ### 3. La sécurité d'abord
 
@@ -234,6 +229,53 @@ Les tests du serveur vérifient les opérations exposées. Les tests de sécurit
 <figcaption>Sur les réponses mesurées, le change passe au contraire de 29 à 60 tokens. Le coût de déclaration des outils et les appels au modèle sont exclus.</figcaption></figure>
 
 [Consulter les chiffres](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/bench/direct-api-vs-mcp.md) · [Schéma des tests](#arch-evaluation)
+
+### Pourquoi garder MCP si les outils consomment des tokens ?
+
+Mon serveur expose huit outils en lecture seule. Grâce à MCP, plusieurs assistants partagent les mêmes contrats d’appel, contrôles d’autorisation et journaux d’audit. Si une API change, je peux corriger son adaptateur à un seul endroit. **MCP facilite la réutilisation. La quantité de données transmises au modèle détermine le coût en tokens.**
+
+Je distingue trois sources de consommation.
+
+| Que reçoit ou produit le modèle ? | Sur quoi puis-je agir ? |
+| --- | --- |
+| Noms, descriptions et schémas des arguments | Raccourcir les schémas et proposer uniquement les outils pertinents. |
+| Résultats et état intermédiaire | Conserver les champs utiles et leurs sources. Éviter de transmettre deux fois le même résultat en texte et en données structurées. |
+| Tours successifs et texte généré | Confier les séquences prévisibles au code applicatif. Compter aussi les nouvelles tentatives et le code généré. |
+
+### Ce que l’assistant de devis envoie à chaque tour
+
+Le client MCP peut découvrir les outils une seule fois par connexion. L’[adaptateur du modèle de Quote Assistant](https://github.com/KanmegneTabouguie/quote-assistant/blob/main/src/quote_assistant/infrastructure/litellm_llm.py) transmet ensuite les définitions retenues à **chaque requête au modèle**. Il résume les champs vérifiés, non résolus ou manquants. Sans nom ni identifiant d’entreprise, la recherche d’entreprise reste indisponible.
+
+Voici [les mesures obtenues](https://github.com/KanmegneTabouguie/quote-assistant/blob/main/bench/TOKENS.md) pour un devis qui exige au départ les cinq outils métier. Le seul raccourcissement des schémas a fait passer leur poids estimé de **778 à 486 tokens par tour**, soit une baisse de 38 %.
+
+| Champs vérifiés | Outils métier proposés | Tokens estimés pour les schémas |
+| ---: | ---: | ---: |
+| 0 | 5 | 486 |
+| 1 | 4 | 386 |
+| 2 | 3 | 320 |
+| 3 | 2 | 256 |
+| 4 | 1 | 162 |
+| 5 | 0 | 43 |
+
+Les 43 derniers tokens décrivent l’action de fin. Ces estimations utilisent `o200k_base`. La consommation facturée par le fournisseur peut varier. Additionner ces valeurs aux tailles de réponses présentées plus haut mélangerait deux expériences distinctes.
+
+### Cloudflare Code Mode et les limites du chargement initial
+
+[Cloudflare estime](https://blog.cloudflare.com/code-mode-mcp/) que décrire séparément plus de 2 500 points d’accès de son API demanderait environ **1,17 million de tokens en entrée**. Son serveur MCP expose deux outils, `search()` et `execute()`, pour environ **1 000 tokens**. Le modèle découvre les opérations à la demande et écrit du JavaScript exécuté dans un Worker isolé. Une seule exécution peut parcourir plusieurs pages, enchaîner des requêtes et renvoyer un résultat compact.
+
+Cette **baisse de 99,9 %** concerne les définitions d’outils de Cloudflare. Le coût total d’une tâche inclut aussi les résultats de recherche, le code généré et les tours suivants. Les chiffres de Cloudflare et mes mesures sur cinq outils correspondent à des charges de travail différentes.
+
+**Avec huit outils, je garde les appels explicites.** Chaque opération reste facile à inspecter et à autoriser. Pour une séquence prévisible, je testerais d’abord une opération composée `verify_company()`. Python pourrait coordonner la recherche d’entreprise, l’identification de l’entité juridique et le filtrage, en vérifiant les droits et en journalisant chaque étape. L’application garderait la responsabilité des contrôles obligatoires.
+
+Avec plusieurs centaines d’opérations qui évoluent régulièrement, je comparerais la découverte dynamique et Code Mode. L’exécution de code généré demande un environnement isolé, des restrictions réseau, des limites d’exécution et un audit de chaque appel.
+
+<details><summary>Comment je comparerais six architectures</summary>
+
+Je répéterais les mêmes scénarios avec le même modèle, les mêmes droits et les mêmes preuves attendues. Je comparerais l’intégration directe des API, MCP avec les schémas complets, MCP avec schémas réduits et filtrage, la découverte à la demande, les outils composés et Code Mode.
+
+Pour calculer le **coût par tâche réussie**, je diviserais le coût de toutes les tentatives, échecs et relances compris, par le nombre de tâches satisfaisant les mêmes contrôles d’exactitude et de sécurité. Je publierais aussi le taux de réussite, les tokens en entrée et en sortie, les tours du modèle, les appels aux outils et la latence. Cette comparaison reste à mener. Je n’ai pas testé Code Mode sur ce serveur.
+
+</details>
 
 ## Sécurité et supervision
 
