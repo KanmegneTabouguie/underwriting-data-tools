@@ -186,9 +186,7 @@ minimal data: exactly what the agent needs, and nothing more.
 
 ### 2. Saving "tokens" (so, money)
 
-An AI charges by the *token* (a piece of text): the larger the context, the more it costs. I
-**measured** the raw response of a public API against the minimized response returned by the tool
-(tokenizer `o200k_base`, real responses):
+I used `o200k_base` to compare the size of raw and normalized responses. The geocoding and FX examples use live API responses. The sanctions example uses a local yente test fixture. These counts cover a single result before the host decides what to send to a model.
 
 | Tool | Direct API (raw) | MCP tool (minimized) | Delta |
 |------|---------------:|-------------:|------:|
@@ -198,10 +196,7 @@ An AI charges by the *token* (a piece of text): the larger the context, the more
 
 ![Measured token comparison: geocoding −70%, sanctions −52%, FX +107%](/underwriting-data-tools/proof/tokens-table.png)
 
-Honesty: this only saves if the raw data is large. For geocoding and sanctions, the agent only
-sees the useful fields and the gain is clear. For FX, the API is already tiny and our result adds
-provenance (source, timestamp): there, the real value is not cost but **reliability** and
-**determinism**.
+The FX tool adds a source, a timestamp and typed fields to a small response. I kept that extra information because it lets an underwriter trace the conversion. For geocoding, I saved 154 tokens by filtering the response. A Python function could perform the same filtering.
 
 ### 3. Security first
 
@@ -232,6 +227,53 @@ Server tests check the exposed operations. Security tests also exercise denial p
 <figcaption>On the measured FX response the count rises from 29 to 60 tokens. Tool discovery and model calls are excluded.</figcaption></figure>
 
 [See measurements](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/bench/direct-api-vs-mcp.md) · [Evaluation diagram](#arch-evaluation)
+
+### Why keep MCP if tool definitions cost tokens?
+
+My server exposes eight read-only tools. With MCP, several assistants can reuse one tool contract, one authorization check and one audit trail. When an upstream API changes, I can update its adapter in one place. **The protocol gives me reuse. The amount of data I send to the model determines the token cost.**
+
+I track three costs separately.
+
+| What enters the model context? | What can I change? |
+| --- | --- |
+| Tool names, descriptions and argument schemas | Shorten schemas and offer only relevant tools. |
+| Results and intermediate state | Keep useful fields and citations. Avoid forwarding both text and structured copies. |
+| Repeated turns and generated output | Run predictable sequences in application code. Count retries and generated code too. |
+
+### What the Quote Assistant sends on each turn
+
+The MCP client can discover tools once per connection. The [Quote Assistant’s model adapter](https://github.com/KanmegneTabouguie/quote-assistant/blob/main/src/quote_assistant/infrastructure/litellm_llm.py) still sends the selected definitions on **each model request**. It summarizes which fields are complete, unresolved or missing. A request without a company name or identifier never offers company lookup.
+
+Here is the [measured tool payload](https://github.com/KanmegneTabouguie/quote-assistant/blob/main/bench/TOKENS.md) for a quote that initially needs all five business tools. Trimming the schemas alone reduced the estimate from **778 to 486 tokens per turn**, a 38% drop.
+
+| Fields verified | Business tools offered | Estimated schema tokens |
+| ---: | ---: | ---: |
+| 0 | 5 | 486 |
+| 1 | 4 | 386 |
+| 2 | 3 | 320 |
+| 3 | 2 | 256 |
+| 4 | 1 | 162 |
+| 5 | 0 | 43 |
+
+The last 43 tokens describe the finish action. These estimates use `o200k_base`. The provider’s billed usage can differ. Adding these figures to the raw response sizes above would mix two different experiments.
+
+### Cloudflare Code Mode and the limits of eager loading
+
+[Cloudflare estimates](https://blog.cloudflare.com/code-mode-mcp/) that exposing more than 2,500 API endpoints individually would require about **1.17 million input tokens** for definitions. Its MCP server exposes two tools, `search()` and `execute()`, in roughly **1,000 tokens**. The model discovers operations on demand and writes JavaScript that runs in an isolated Worker. One execution can follow pagination, chain requests and return a small result.
+
+That **99.9% reduction** concerns Cloudflare’s tool definitions. A complete task also consumes tokens for search results, generated code and subsequent turns. Cloudflare’s numbers and my five-tool estimates come from different workloads.
+
+**For eight tools, I’d keep explicit calls.** They make it easy to inspect each operation and enforce its permissions. For a predictable sequence, I’d first test a composite `verify_company()` operation. Python could coordinate company lookup, legal entity identification and screening while checking permissions and logging each step. The application would still enforce mandatory checks.
+
+For hundreds of changing operations, I’d benchmark dynamic discovery and Code Mode. Running generated code adds responsibilities for sandboxing, network restrictions, execution limits and auditing individual calls.
+
+<details><summary>How I would compare six architectures</summary>
+
+I would run the same cases repeatedly with the same model, permissions and required evidence. The six variants would be direct API integration, full MCP schemas, trimmed schemas with filtering, on-demand discovery, composite tools and Code Mode.
+
+I would report **cost per successful task** by dividing total cost across all attempts, including failures and retries, by the number of tasks that pass the same correctness and safety checks. I would also report success rate, input and output tokens, model turns, tool calls and latency. This comparison is a proposed experiment. I have not benchmarked Code Mode on this server.
+
+</details>
 
 ## Security and oversight
 
