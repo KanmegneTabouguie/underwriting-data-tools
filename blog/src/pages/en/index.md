@@ -1,24 +1,22 @@
 ---
 layout: ../../layouts/Post.astro
-title: "Giving an AI agent tools it can actually use"
-description: "An MCP server for insurance, explained simply: safe, cheap and reliable access to data (addresses, companies, sanctions)."
+title: "An MCP server for underwriting data"
+description: "Eight read-only tools for querying external sources and checking their responses."
 ---
-
-<p class="tag">AI Engineering</p> <p class="tag">Insurance</p>
-
-# Giving an AI agent tools it can actually use
 
 <p class="lead">I built an "MCP server": a bridge between an AI agent and the real world
 (addresses, companies, sanctions). Here is why this is not just "plugging in an API",
 explained simply, for everyone.</p>
 
-## The problem, in one sentence
+## Project overview
+
+### The problem, in one sentence
 
 An AI agent can **talk**, but it cannot **do** anything on its own. To help an insurer, it has to
 be able to verify an address, find a company, or check whether a client appears on a sanctions
 list. So it needs **tools**.
 
-## What is an "MCP server"?
+### What is an "MCP server"?
 
 [MCP (*Model Context Protocol*)](https://modelcontextprotocol.io/) is a standard way to give
 tools to an AI agent.
@@ -40,6 +38,86 @@ My server exposes **8 tools** for insurance. Each one is backed by an official p
 
 ![Real tool calls: a geocoded address (BAN) and an FX conversion (Frankfurter), typed and sourced results](/underwriting-data-tools/proof/tool-output.png)
 
+## System architecture
+
+The client starts a local process and communicates over stdio. Risk tools use approved hosts. Sensitive screening depends on separately enabled local services. Redis caching is optional.
+
+[Design document](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/docs/architecture.md) · [Original diagram](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/docs/architecture.png)
+
+<div id="architecture-explorer"></div>
+
+### Interfaces and dependencies
+
+| Interface | Adapter | Related example |
+|---|---|---|
+| `HttpPort` | `ResilientHttpClient` | `BAN · Frankfurter` |
+| `Cache` | `RedisCache` | `NullCache` |
+| `ScreeningPort` | `YenteAdapter` | `screen_entity` |
+
+[Follow the workflow](#arch-workflow) · [View the sequence](#arch-sequence)
+
+## Architecture decisions
+
+<div id="decisions"></div>
+
+[Project references](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/docs/adr/0000-index.md)
+
+<details><summary>stdio</summary>
+
+For a local client, stdio avoids operating an HTTP server. A remote client would need another transport.
+
+[Inspect code](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/src/underwriting_tools/mcp_server/server.py)
+
+</details>
+
+<details><summary>Read-only access</summary>
+
+The client reads data. Creating a transaction would require a separate authorization path.
+
+[Inspect code](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/src/underwriting_tools/mcp_server/server.py)
+
+</details>
+
+<details><summary>Authorization</summary>
+
+Checking both name and scope limits which tools a caller can use. The mapping needs maintenance.
+
+[Inspect code](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/src/underwriting_tools/security/authz.py)
+
+</details>
+
+<details><summary>Typed contracts</summary>
+
+Upstreams can add fields. A schema stabilizes the interface but needs updates when required data changes.
+
+[Inspect code](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/src/underwriting_tools/domain/geocode.py)
+
+</details>
+
+<details><summary>Cache Redis</summary>
+
+Caching avoids repeat reads. Expiration controls how long stale data can remain visible.
+
+[Inspect code](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/src/underwriting_tools/infrastructure/cache.py)
+
+</details>
+
+<details><summary>Local screening</summary>
+
+A local service limits third-party transfers of names. Its index and availability require maintenance.
+
+[Inspect code](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/src/underwriting_tools/infrastructure/yente.py)
+
+</details>
+
+<details><summary>Output channels</summary>
+
+Two formats improve compatibility. A host forwarding both pays twice for part of its context.
+
+[Inspect code](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/src/underwriting_tools/security/pipeline.py)
+
+</details>
+
 ## Why an MCP server? (the real problem it solves)
 
 ### Without it: you keep rewriting the same thing
@@ -59,7 +137,7 @@ a single call (we will see below that it is sometimes even negative). It is a **
 gain, which appears when an organization has **many tools** and wants an **agentic system with
 several agents**.
 
-<div class="card">
+<div class="card" data-label="Key insight">
 
 Without MCP, the integration cost is **N tools times M agents**: each agent (quoting, claims,
 compliance, fraud...) rewrites access to each tool. With several models (Claude, GPT, Mistral...),
@@ -88,7 +166,7 @@ An API is made for **applications** (and developers). MCP is made for **AI agent
 Who is allowed to call which tool? How many calls per minute? What traces to keep? And when you
 need **keys/credentials** to access a system, where do you store them safely?
 
-<div class="card">
+<div class="card" data-label="Key insight">
 
 With an MCP server, all of this is **centralized in one place**: authorizations, limits, audit
 log, and secret management, instead of being **scattered (and duplicated) across every
@@ -127,14 +205,14 @@ provenance (source, timestamp): there, the real value is not cost but **reliabil
 
 ### 3. Security first
 
-<div class="card">
+<div class="card" data-label="Key insight">
 
 **Core principle: the AI can *propose* an action, but a deterministic piece of software *decides*
 whether it is allowed.** Concretely:
 
 - everything is denied by default (*deny-by-default*);
 - sanctions checks produce an **alert for a human**, never an automatic decision;
-- personal data does not leave the machine (GDPR).
+- screening uses local services, while public tools can send requests to approved hosts.
 
 </div>
 
@@ -144,7 +222,48 @@ Insurance = a regulated sector. This component respects **GDPR** and **anti-mone
 (AML)**. The *AI Act* applies to the agents that *will use* these tools, not to this technical
 building block, which contains no AI.
 
-## How it is built (no jargon)
+## Measured results
+
+Server tests check the exposed operations. Security tests also exercise denial paths. The token comparison separately measures raw payloads and normalized results.
+
+<figure class="chart"><b>BAN geocoding · response tokens</b>
+<div>API<span><i style="width:100.0%"></i></span><strong>220</strong></div>
+<div>MCP<span><i style="width:30.0%"></i></span><strong>66</strong></div>
+<figcaption>On the measured FX response the count rises from 29 to 60 tokens. Tool discovery and model calls are excluded.</figcaption></figure>
+
+[See measurements](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/bench/direct-api-vs-mcp.md) · [Evaluation diagram](#arch-evaluation)
+
+## Security and oversight
+
+Access checks bind a tool to a scope. Public requests are restricted to approved HTTPS destinations. A screening alert calls for human review.
+
+[Explore the controls](#arch-security)
+
+## Observability
+
+To investigate a rejection, I read the decision, outcome and latency in the JSON record on stderr. A SHA-256 digest lets me compare arguments without writing their raw contents into this event.
+
+[Implementation](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/src/underwriting_tools/security/pipeline.py)
+
+## Testing and continuous integration
+
+CI also checks typing and style. Separate workflows cover security and the dependency supply chain. These tests exercise the server without asking a model to select tools.
+
+[GitHub Actions](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/.github/workflows/ci.yml) · [Tests](https://github.com/KanmegneTabouguie/underwriting-data-tools/blob/main/tests/security/test_pipeline.py)
+
+<details><summary>Run the offline test</summary>
+
+<div data-file="tests/security/test_pipeline.py">
+
+```bash
+uv run pytest -q tests/security/test_pipeline.py
+```
+
+</div>
+
+</details>
+
+### How it is built (no jargon)
 
 Like real enterprise software, not a demo:
 
@@ -161,5 +280,3 @@ The difference between "knowing how to call an AI" and being an **AI engineer** 
 around it: who is allowed to do what, which data, at what cost, with what evidence, and how to
 contain a manipulated agent. That is where AI, software engineering, cybersecurity and FinOps
 converge.
-
-**Next step:** an agent that actually uses these tools.

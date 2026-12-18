@@ -11,9 +11,8 @@ export function GET(context) {
     site: context.site,
     items: [
       {
-        title: "Donner à un agent IA des outils qu'il peut vraiment utiliser",
-        description:
-          "Un serveur MCP pour l'assurance, expliqué simplement : accès sûr, économe et fiable à des données (adresses, entreprises, sanctions). Pourquoi MCP paie à l'échelle (N outils x M agents devient N + M), et pourquoi ce n'est pas juste brancher une API.",
+        title: "Un serveur MCP pour les données de souscription",
+        description: "Huit outils en lecture seule pour interroger des sources externes et contrôler les réponses.",
         pubDate: new Date('2026-11-29'),
         link: '/underwriting-data-tools/',
         categories: ['mcp', 'ai', 'insurance', 'python', 'security'],

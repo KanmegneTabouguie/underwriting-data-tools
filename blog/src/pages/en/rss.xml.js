@@ -11,9 +11,8 @@ export function GET(context) {
     site: context.site,
     items: [
       {
-        title: 'Giving an AI agent tools it can actually use',
-        description:
-          'An MCP server for insurance, explained simply: safe, cheap and reliable access to data (addresses, companies, sanctions). Why MCP pays off at scale (N tools x M agents becomes N + M), and why it is not just plugging in an API.',
+        title: "An MCP server for underwriting data",
+        description: "Eight read-only tools for querying external sources and checking their responses.",
         pubDate: new Date('2026-11-29'),
         link: '/underwriting-data-tools/en/',
         categories: ['mcp', 'ai', 'insurance', 'python', 'security'],
