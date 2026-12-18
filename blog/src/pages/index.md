@@ -267,7 +267,19 @@ Cette **baisse de 99,9 %** concerne les définitions d’outils de Cloudflare. L
 
 **Avec huit outils, je garde les appels explicites.** Chaque opération reste facile à inspecter et à autoriser. Pour une séquence prévisible, je testerais d’abord une opération composée `verify_company()`. Python pourrait coordonner la recherche d’entreprise, l’identification de l’entité juridique et le filtrage, en vérifiant les droits et en journalisant chaque étape. L’application garderait la responsabilité des contrôles obligatoires.
 
-Avec plusieurs centaines d’opérations qui évoluent régulièrement, je comparerais la découverte dynamique et Code Mode. L’exécution de code généré demande un environnement isolé, des restrictions réseau, des limites d’exécution et un audit de chaque appel.
+### Quand passer à Code Mode ?
+
+**Je garderais MCP et je changerais la façon dont le modèle l’utilise.** Il n’y a pas de seuil universel en nombre d’outils. Même avec huit outils, un essai se justifierait si une tâche renvoyait régulièrement de gros volumes de données intermédiaires au modèle.
+
+| Ce que j’observe dans les traces | Ce que je testerais en premier |
+| --- | --- |
+| Les schémas inutilisés consomment plus de tokens en entrée que la demande et ses justificatifs réunis. | Charger les définitions pertinentes à la demande. |
+| La même séquence d’appels se répète d’un devis à l’autre. | Regrouper ces appels dans une fonction Python testée. |
+| Chaque requête dépend des résultats précédents et le modèle passe plusieurs tours à parcourir des pages, filtrer ou croiser des données. | Tester Code Mode sur ce parcours. |
+
+Imaginons qu’un souscripteur vérifie les filiales d’un groupe dans plusieurs registres. Si le nombre de pages et les recherches complémentaires varient selon l’entreprise, un programme isolé pourrait collecter les fiches, rapprocher les identifiants et renvoyer uniquement les écarts avec leurs sources. Je mesurerais alors les tours de modèle et les tokens intermédiaires économisés.
+
+**Je l’adopterais pour ce parcours uniquement si** des essais répétés montrent un gain face à la meilleure solution plus simple sur le coût par tâche réussie ou sur la latence au 95ᵉ percentile, sans baisse du taux de réussite ni de l’exactitude des citations. J’inclurais les coûts de génération du code, des relances et de l’environnement isolé. L’application doit toujours imposer les contrôles métier obligatoires, les limites réseau et d’exécution, les autorisations et la journalisation de chaque opération. Si un de ces contrôles échoue, je garde le parcours actuel.
 
 <details><summary>Comment je comparerais six architectures</summary>
 

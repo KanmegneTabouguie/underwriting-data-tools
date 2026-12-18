@@ -265,7 +265,19 @@ That **99.9% reduction** concerns Cloudflare’s tool definitions. A complete ta
 
 **For eight tools, I’d keep explicit calls.** They make it easy to inspect each operation and enforce its permissions. For a predictable sequence, I’d first test a composite `verify_company()` operation. Python could coordinate company lookup, legal entity identification and screening while checking permissions and logging each step. The application would still enforce mandatory checks.
 
-For hundreds of changing operations, I’d benchmark dynamic discovery and Code Mode. Running generated code adds responsibilities for sandboxing, network restrictions, execution limits and auditing individual calls.
+### When would I switch to Code Mode?
+
+**I’d keep MCP and change how the model uses it.** There’s no magic tool count. Even eight tools could justify a pilot if the same task repeatedly sends large intermediate results back to the model.
+
+| What I see in the traces | What I’d try first |
+| --- | --- |
+| Unused schemas consume more input tokens than the request and its evidence combined. | Load only relevant definitions on demand. |
+| The same sequence of calls repeats across quotes. | Put that sequence in a tested Python function. |
+| The next query depends on earlier results, and the model spends several turns paging, filtering or joining records. | Pilot Code Mode on that workflow. |
+
+Imagine an underwriter checking a group of subsidiaries across several registries. If the number of pages and follow-up queries varies by company, one sandboxed program could collect the records, match identifiers and return only discrepancies with their sources. I’d measure how many model turns and intermediate tokens that saves.
+
+**I’d adopt it for that workflow only if** repeated trials beat the best simpler option on cost per successful task or 95th-percentile latency, without lowering the success rate or citation accuracy. I’d include code generation, retries and sandbox costs. The application must still enforce mandatory screening, network and execution limits, permissions and an audit record for each operation. If any of those checks fail, I’d keep the current path.
 
 <details><summary>How I would compare six architectures</summary>
 
